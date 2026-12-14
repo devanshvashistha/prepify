@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
-import { BookOpen, ClipboardList, Library, GraduationCap, LayoutDashboard, Menu, PanelLeft, Target, UserRound, X } from "lucide-react";
+import { BookOpen, ClipboardList, FileText, MessagesSquare, Library, GraduationCap, LayoutDashboard, Menu, PanelLeft, Target, UserRound, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { SignOut } from "@/components/sign-out";
@@ -26,6 +26,8 @@ function Navigation({ close }: { close?: () => void }) {
           ["/", "Dashboard", LayoutDashboard],
           ["/learn", "Learn", BookOpen],
           ["/assessments", "Assessments", ClipboardList],
+          ["/interviews", "Interviews", MessagesSquare],
+          ["/resumes", "My resumes", FileText],
           ["/library", "Library", Library],
           ["/profile", "My profile", UserRound],
           ["/goal", "Placement goal", Target],

@@ -3,7 +3,7 @@ import { Difficulty, StudyKind } from "@/generated/prisma/enums";
 
 const id = z.string().regex(/^[\w-]{1,191}$/);
 const text = (max: number) => z.string().trim().min(1).max(max);
-const https = z.url({ protocol: /^https$/ }).max(2048).refine(value => {
+export const https = z.url({ protocol: /^https$/ }).max(2048).refine(value => {
   if (!URL.canParse(value)) return false;
   const url = new URL(value);
   return !url.username && !url.password && !!url.hostname;

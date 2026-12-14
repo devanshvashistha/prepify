@@ -8,7 +8,7 @@ After sign-in, students without a completed profile go to `/onboarding`. Save yo
 
 The dashboard shows your saved details and goal. Use `/profile` to edit your details or `/goal` to change your target. Each distinct selection records a pending evaluation request. Scores, benchmarks, gap calculations and recommendations depend on later phases. Unavailable dimensions have no numeric value.
 
-When upgrading from Phase 2.1 through Phase 5, run `npm run db:deploy`, reapply `prisma/runtime-grants.sql` as database owner, run `npm run prisma:generate`, `npm run db:seed-learning` and `npm run db:seed-assessments` in order, then restart Next.js. The migrations include the three initial tiers and preserve access for existing administrators.
+When upgrading from Phase 2.1 through Phase 6, run `npm run db:deploy`, reapply `prisma/runtime-grants.sql` as database owner, then run `npm run prisma:generate`, `npm run db:seed-learning`, `npm run db:seed-assessments` and `npm run db:seed-interviews` in order. Restart Next.js. The migrations include the three initial tiers and preserve access for existing administrators.
 
 ### Learning
 
@@ -22,6 +22,18 @@ You can preview a topic before finishing its prerequisites. Completion requires 
 
 Answers save on selection. Wait for the saved count before leaving. Resume from the dashboard or [history](http://localhost:3000/assessments/history). Each student has one open attempt per assessment. A timer continues across reloads and breaks. The server rejects late answers and scores the last saved responses at expiry on the next request. Only finalized attempts show explanations. Scores count correct answers across all questions, while accuracy uses answered questions only. Elapsed time includes breaks. Revision links flag missed or skipped questions. Assessments do not update coding competency or manual learning progress.
 
+### Interviews and resumes
+
+[Interview preparation](http://localhost:3000/interviews) includes 24 starter questions in 12 categories. Filter by difficulty, category, bookmark or preparation status. Use the answer guides for practice. Prepared and revised questions count toward personal progress. A new revision flags previously studied material for review and preserves bookmarks. This is self-reported practice without scoring.
+
+[My resumes](http://localhost:3000/resumes) accepts PDFs up to 10 MB (10,485,760 bytes) with a label and an optional target role. Each upload receives a new version number. Rename, download or delete a version independently. Deletion clears the file, label, role and size in the live database, retaining an owner-linked version record and dates. Only the owning student can access these records through the app.
+
+#### Storage and recovery
+
+- The private MySQL `ResumeVersion` table stores the PDF and metadata together. No filesystem mount or extra environment variable is needed. Size MySQL packet limits for binary uploads and backups. Allow multipart requests of at least 10,502,144 bytes at the hosting layer. The endpoint checks recent uploads and returns HTTP 429 after ten in one minute per student.
+- The server checks extension, MIME type, size, PDF header, cross-reference framing and end marker. Downloads are attachments with generated names. These checks do not provide malware scanning or guarantee every PDF variant is readable. Review [OWASP upload guidance](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html) before deployment.
+- Treat the database, transaction logs and backups as private documents. Restrict access and encrypt storage and backups. Include binary data in consistent backups, for example with `mysqldump --single-transaction --hex-blob`. Keep dumps outside the repository. Restore into an isolated database, verify owner-only downloads and byte integrity, and reconcile deletions since the backup before reopening access. Older copies may retain deleted files until backup retention expires.
+
 ## Administration
 
 Use the one-time bootstrap instructions under Authentication, verify the address and sign in at the configured app origin. The [admin overview](http://localhost:3000/admin) shows live counts and links for authorized sections. The first administrator has all four permissions.
@@ -29,7 +41,7 @@ Use the one-time bootstrap instructions under Authentication, verify the address
 | Permission | Scope |
 | --- | --- |
 | Manage student accounts | Search and filter students, disable accounts and restore access |
-| Manage subjects and curriculum | Manage subjects, units, topic prerequisites, lessons, external links, questions, quizzes and mocks |
+| Manage subjects and curriculum | Manage subjects, units, topic prerequisites, lessons, links, questions, quizzes, mocks and the [interview bank](http://localhost:3000/admin/interviews) |
 | Read audit history | Inspect changes, actors, targets, record IDs and UTC timestamps |
 | Manage administrators and permissions | Full access, including administrator status, promotion, demotion and delegation |
 
@@ -73,6 +85,7 @@ npm run db:deploy
 npm run prisma:generate
 npm run db:seed-learning
 npm run db:seed-assessments
+npm run db:seed-interviews
 npm run dev
 ```
 
@@ -100,6 +113,7 @@ Rate limits use MySQL. Without a trusted client IP, requests share a per-path li
 | `npm run db:deploy` | Apply committed migrations with the CLI account |
 | `npm run db:seed-learning` | Install starter courses with the migration account. Existing course IDs are skipped. Resolve duplicate subject names before retrying. |
 | `npm run db:seed-assessments` | Install aptitude, questions, quizzes and a mock after the learning seed. Skips installation when the aptitude subject ID exists. |
+| `npm run db:seed-interviews` | Install missing starter interview questions. Existing revisions and publication choices are preserved. |
 | `npm run admin:bootstrap` | Create the first administrator once |
 | `npm run lint` | Run ESLint with zero warnings allowed |
 | `npm run typecheck` | Generate route types and check strict TypeScript |

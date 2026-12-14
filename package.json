@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "db:seed-interviews": "node --env-file=.env.migrate --env-file=.env --import tsx prisma/seed-interviews.ts",
     "db:seed-assessments": "node --env-file=.env.migrate --env-file=.env --import tsx prisma/seed-assessments.ts",
     "db:seed-learning": "node --env-file=.env.migrate --env-file=.env --import tsx prisma/seed-learning.ts",
     "db:deploy": "node --env-file=.env.migrate node_modules/prisma/build/index.js migrate deploy",

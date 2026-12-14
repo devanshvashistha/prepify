@@ -1,18 +1,13 @@
 import "server-only";
 import { cache } from "react";
-import { redirect, notFound } from "next/navigation";
+import { notFound } from "next/navigation";
 import { Prisma, type Attempt } from "@/generated/prisma/client";
 import { answers, attemptCommand, snapshot } from "@/validation/assessment";
 import { db } from "@/server/db";
-import { currentUser, requireRole } from "./access";
-import { getStudent } from "./student";
+import { learnerId, studentAccess } from "./student";
 import { draw } from "./papers";
 
-export async function learnerId() {
-  const user = await requireRole("STUDENT");
-  if (!(await getStudent()).profile?.completedAt) redirect("/onboarding");
-  return user.id;
-}
+export { learnerId };
 
 // Optimistic version checks serialize answer changes and finalization across tabs.
 async function finish(row: Attempt, at: Date) {
@@ -55,13 +50,12 @@ export async function ownedAttempt(id: string) {
 }
 
 export async function attemptAction(body: unknown) {
-  const user = await currentUser();
-  if (!user) return { status: 401 };
-  if (user.role !== "STUDENT" || !(await getStudent()).profile?.completedAt) return { status: 403 };
+  const user = await studentAccess();
+  if (user.status !== 200) return { status: user.status };
   const parsed = attemptCommand.safeParse(body);
   if (!parsed.success) return { status: 400 };
   const input = parsed.data;
-  const userId = user.id;
+  const userId = user.userId;
   if (input.action === "start") {
     const { paperId, timed, revision } = input;
     await expire(userId, paperId);

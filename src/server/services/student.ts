@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { redirect } from "next/navigation";
 import { requireRole, currentUser } from "./access";
 import { findProfile, listActiveTiers, saveAcademics, saveGoal } from "@/server/repositories/student";
 import { studentUpdate } from "@/validation/student";
@@ -9,6 +10,19 @@ export const getStudent = cache(async () => {
   const profile = await findProfile(user.id);
   return { name: user.name, email: user.email, profile };
 });
+
+export async function learnerId() {
+  const user = await requireRole("STUDENT");
+  if (!(await getStudent()).profile?.completedAt) redirect("/onboarding");
+  return user.id;
+}
+
+export async function studentAccess() {
+  const user = await currentUser();
+  if (!user) return { status: 401 } as const;
+  if (user.role !== "STUDENT" || !(await getStudent()).profile?.completedAt) return { status: 403 } as const;
+  return { status: 200, userId: user.id } as const;
+}
 
 export async function getTierOptions() {
   await requireRole("STUDENT");

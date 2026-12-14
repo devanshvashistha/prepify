@@ -18,22 +18,24 @@ enum AccountStatus {
 }
 
 model User {
+  interviews     InterviewProgress[]
+  resumes        ResumeVersion[]
   learning       StudyMark[]
   attempts       Attempt[]
-  id             String          @id
-  name           String          @db.VarChar(100)
-  email          String          @unique @db.VarChar(254)
-  emailVerified  Boolean         @default(false)
-  image          String?         @db.Text
+  id             String              @id
+  name           String              @db.VarChar(100)
+  email          String              @unique @db.VarChar(254)
+  emailVerified  Boolean             @default(false)
+  image          String?             @db.Text
   // MySQL supplies both defaults. Registration cannot insert these columns.
-  role           Role            @default(dbgenerated("'STUDENT'"))
-  status         AccountStatus   @default(dbgenerated("'ACTIVE'"))
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
+  role           Role                @default(dbgenerated("'STUDENT'"))
+  status         AccountStatus       @default(dbgenerated("'ACTIVE'"))
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
   sessions       Session[]
   accounts       Account[]
-  auditEvents    AuditEvent[]    @relation("AuditTarget")
-  actions        AuditEvent[]    @relation("AuditActor")
+  auditEvents    AuditEvent[]        @relation("AuditTarget")
+  actions        AuditEvent[]        @relation("AuditActor")
   grants         AdminGrant[]
   studentProfile StudentProfile?
 
@@ -325,4 +327,71 @@ model Attempt {
   @@unique([userId, paperId, active])
   @@index([userId, startedAt])
   @@index([userId, active, deadline])
+}
+
+enum InterviewCategory {
+  DSA
+  DBMS
+  OS
+  CN
+  LANGUAGE
+  OOP
+  PROJECT
+  HR
+  INTRODUCTION
+  STRENGTHS
+  BEHAVIORAL
+  RESEARCH
+}
+
+enum Preparation {
+  NEW
+  PREPARED
+  REVISIT
+  REVISED
+}
+
+model InterviewQuestion {
+  id         String              @id @default(cuid())
+  category   InterviewCategory
+  difficulty Difficulty
+  prompt     String              @db.VarChar(500)
+  guidance   String              @db.Text
+  reference  String?             @db.VarChar(2048)
+  published  Boolean             @default(false)
+  revision   Int                 @default(1)
+  progress   InterviewProgress[]
+
+  @@index([published, category, difficulty])
+}
+
+model InterviewProgress {
+  userId     String
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questionId String
+  question   InterviewQuestion @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  saved      Boolean           @default(false)
+  status     Preparation       @default(NEW)
+  revision   Int
+  updatedAt  DateTime          @updatedAt
+
+  @@id([userId, questionId])
+  @@index([questionId])
+}
+
+model ResumeVersion {
+  id         String    @id @default(uuid()) @db.Char(36)
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  number     Int
+  label      String?   @db.VarChar(100)
+  targetRole String?   @db.VarChar(100)
+  size       Int?
+  pdf        Bytes?    @db.LongBlob
+  revision   Int       @default(1)
+  uploadedAt DateTime  @default(now())
+  deletedAt  DateTime?
+
+  @@unique([userId, number])
+  @@index([userId, uploadedAt])
 }

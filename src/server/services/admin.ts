@@ -9,6 +9,7 @@ import { writeCurriculum } from "./curriculum";
 import { curriculum } from "@/validation/learning";
 import { assessmentEdit } from "@/validation/assessment";
 import { writeAssessment } from "./papers";
+import { interviewEdit } from "@/validation/interviews";
 
 type Tx = Prisma.TransactionClient;
 const activeAdmin = { role: "ADMIN", status: "ACTIVE", emailVerified: true } as const;
@@ -112,7 +113,7 @@ export async function applyAdminChange(body: unknown) {
   const actor = await currentUser();
   if (!actor) return 401;
   if (actor.role !== "ADMIN") return 403;
-  const result = adminChange.or(curriculum).or(assessmentEdit).safeParse(body);
+  const result = adminChange.or(curriculum).or(assessmentEdit).or(interviewEdit).safeParse(body);
   if (!result.success) return 400;
   const input = result.data;
   try {
@@ -123,6 +124,20 @@ export async function applyAdminChange(body: unknown) {
         return changeAccount(tx, actor.id, grants, input);
       }
       if (!grants.includes("CONTENT")) return 403;
+      if (input.action === "interview") {
+        const { existing, category, difficulty, prompt, guidance, reference, published } = input;
+        const fields = { category, difficulty, prompt, guidance, reference, published };
+        const before = existing && await tx.interviewQuestion.findUnique({ where: { id: existing.id } });
+        if (existing && before?.revision !== existing.revision) return 409;
+        const after = before ? await tx.interviewQuestion.update({
+          where: { id: before.id }, data: { ...fields, revision: { increment: 1 } },
+        }) : await tx.interviewQuestion.create({ data: fields });
+        await tx.auditEvent.create({ data: {
+          actorId: actor.id, action: before ? "INTERVIEW_UPDATED" : "INTERVIEW_CREATED",
+          details: JSON.stringify({ before, after }),
+        } });
+        return before ? 200 : 201;
+      }
       if (input.action === "paper" || input.action === "question") return writeAssessment(tx, actor.id, input);
       if (input.action === "curriculum") return writeCurriculum(tx, actor.id, input);
       return changeSubject(tx, actor.id, input);

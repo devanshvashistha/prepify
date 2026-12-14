@@ -20,7 +20,12 @@ export default async function Library({ searchParams }: PageProps<"/library">) {
   const field = "mt-1 block h-10 w-full min-w-0 rounded-lg border bg-background px-3 font-normal";
   return (
     <div className="space-y-6">
-      <h1>Resource library</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1>Resource library</h1>
+        <Link className="text-sm font-semibold text-primary" href={filters.saved ? "/interviews?saved=yes" : "/interviews"}>
+          {filters.saved ? "Saved interview questions" : "Interview questions and references"} →
+        </Link>
+      </div>
       <form key={JSON.stringify(filters)} action="/library" className="grid gap-4 rounded-2xl border bg-card p-5 text-sm font-medium sm:grid-cols-2 lg:grid-cols-4">
         <label className="sm:col-span-2">Search
           <input className={field} type="search" name="q" defaultValue={filters.q} maxLength={120} placeholder="Title, topic or website" />

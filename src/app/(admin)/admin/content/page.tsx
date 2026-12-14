@@ -10,6 +10,7 @@ export default async function Content({ searchParams }: PageProps<"/admin/conten
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1>Subject catalog</h1>
+        <Link className="font-semibold text-primary" href="/admin/interviews">Interview bank →</Link>
         <Link className="font-semibold text-primary" href="/admin/assessments">Questions and assessments →</Link>
         <SubjectActions />
       </div>
