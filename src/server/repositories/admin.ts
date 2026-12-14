@@ -4,6 +4,18 @@ import { adminViewer, requirePermission } from "@/server/services/admin";
 import { filters } from "@/validation/admin";
 
 const limit = 15;
+export async function editCatalog(id: string) {
+  await requirePermission("CONTENT");
+  const order = [{ position: "asc" }, { title: "asc" }] as const;
+  return db.subject.findUnique({
+    where: { id },
+    include: { units: { orderBy: [...order], include: {
+      topics: { orderBy: [...order], include: {
+        prerequisites: true, items: { orderBy: [...order] },
+      } },
+    } } },
+  });
+}
 function paging(page: number) {
   return { skip: (page - 1) * limit, take: limit + 1 };
 }

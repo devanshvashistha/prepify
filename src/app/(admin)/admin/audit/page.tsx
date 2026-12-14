@@ -9,7 +9,7 @@ export default async function Audit({ searchParams }: PageProps<"/admin/audit">)
       <ol className="divide-y rounded-xl border bg-card">
         {rows.map(row => {
           const target = row.subject ?? row.target;
-          const actor = row.actor?.name ?? (row.action === "ADMIN_BOOTSTRAPPED" ? "Local setup" : "Former administrator");
+          const actor = row.actor?.name ?? (["ADMIN_BOOTSTRAPPED", "CURRICULUM_INSTALLED"].includes(row.action) ? "Local setup" : "Former administrator");
           return (
             <li key={row.id} className="space-y-2 p-5 text-sm wrap-anywhere">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -19,7 +19,10 @@ export default async function Audit({ searchParams }: PageProps<"/admin/audit">)
                 </time>
               </div>
               <p>{actor} → {target?.name ?? "Removed account"}</p>
-              {row.details && <p className="text-muted-foreground">{row.details}</p>}
+              {row.details && (/^(UNIT|TOPIC|LESSON|PROBLEM|READING)_(UPDATED|CREATED)$/.test(row.action) ?
+                <details><summary className="cursor-pointer text-primary">Content changes</summary>
+                  <pre className="mt-2 whitespace-pre-wrap text-xs">{JSON.stringify(JSON.parse(row.details), null, 2)}</pre>
+                </details> : <p className="text-muted-foreground">{row.details}</p>)}
               <details className="text-xs text-muted-foreground">
                 <summary className="cursor-pointer">Record identifiers</summary>
                 <p className="mt-2">Event {row.id}</p>

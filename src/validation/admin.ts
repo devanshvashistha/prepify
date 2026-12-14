@@ -3,7 +3,7 @@ import { AccountStatus, AdminPermission, Role } from "@/generated/prisma/enums";
 
 export const permissionLabels = {
   STUDENTS: "Manage student accounts",
-  CONTENT: "Manage subjects",
+  CONTENT: "Manage subjects and curriculum",
   AUDIT: "Read audit history",
   ACCESS: "Manage administrators and permissions",
 } satisfies Record<AdminPermission, string>;

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
-import { GraduationCap, LayoutDashboard, Menu, PanelLeft, Target, UserRound, X } from "lucide-react";
+import { BookOpen, Library, GraduationCap, LayoutDashboard, Menu, PanelLeft, Target, UserRound, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { SignOut } from "@/components/sign-out";
@@ -24,10 +24,12 @@ function Navigation({ close }: { close?: () => void }) {
       <nav aria-label="Student" className="space-y-1 p-3">
         {([
           ["/", "Dashboard", LayoutDashboard],
+          ["/learn", "Learn", BookOpen],
+          ["/library", "Library", Library],
           ["/profile", "My profile", UserRound],
           ["/goal", "Placement goal", Target],
         ] as const).map(([href, label, Icon]) => (
-          <Link key={href} href={href} aria-current={path === href ? "page" : undefined} onClick={close}
+          <Link key={href} href={href} aria-current={path === href || path.startsWith(href + "/") ? "page" : undefined} onClick={close}
             className="flex items-center gap-3 rounded-md px-3 py-3 text-sm font-medium text-muted-foreground hover:bg-muted aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground">
             <Icon size={18} aria-hidden /> {label}
           </Link>

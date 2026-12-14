@@ -18,6 +18,7 @@ enum AccountStatus {
 }
 
 model User {
+  learning       StudyMark[]
   id             String          @id
   name           String          @db.VarChar(100)
   email          String          @unique @db.VarChar(254)
@@ -125,6 +126,7 @@ model AdminGrant {
 }
 
 model Subject {
+  units       StudyUnit[]
   id          String       @id @default(cuid())
   name        String       @unique @db.VarChar(100)
   description String       @db.VarChar(500)
@@ -174,4 +176,90 @@ model GoalSelection {
   @@index([userId, evaluationRequestedAt])
   @@index([tierId])
   @@index([evaluatedAt, evaluationRequestedAt])
+}
+
+model StudyUnit {
+  id        String       @id @default(cuid())
+  subjectId String
+  subject   Subject      @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  title     String       @db.VarChar(120)
+  position  Int
+  published Boolean      @default(false)
+  updatedAt DateTime     @updatedAt
+  topics    StudyTopic[]
+
+  @@unique([subjectId, title])
+}
+
+model StudyTopic {
+  id            String             @id @default(cuid())
+  unitId        String
+  unit          StudyUnit          @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  title         String             @db.VarChar(120)
+  position      Int
+  published     Boolean            @default(false)
+  updatedAt     DateTime           @updatedAt
+  items         StudyItem[]
+  prerequisites TopicRequirement[] @relation("Dependent")
+  dependents    TopicRequirement[] @relation("Required")
+
+  @@unique([unitId, title])
+}
+
+model TopicRequirement {
+  topicId    String
+  requiredId String
+  topic      StudyTopic @relation("Dependent", fields: [topicId], references: [id], onDelete: Restrict)
+  required   StudyTopic @relation("Required", fields: [requiredId], references: [id], onDelete: Restrict)
+
+  @@id([topicId, requiredId])
+  @@index([requiredId])
+}
+
+enum StudyKind {
+  LESSON
+  READING
+  PROBLEM
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+model StudyItem {
+  id         String      @id @default(cuid())
+  topicId    String
+  topic      StudyTopic  @relation(fields: [topicId], references: [id], onDelete: Restrict)
+  kind       StudyKind
+  title      String      @db.VarChar(120)
+  position   Int
+  notes      String?     @db.Text
+  question   String?     @db.Text
+  answer     String?     @db.Text
+  url        String?     @db.VarChar(2048)
+  difficulty Difficulty?
+  published  Boolean     @default(false)
+  archived   Boolean     @default(false)
+  revision   Int         @default(1)
+  updatedAt  DateTime    @updatedAt
+  marks      StudyMark[]
+
+  @@unique([topicId, title])
+}
+
+model StudyMark {
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  itemId            String
+  item              StudyItem @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  bookmarked        Boolean   @default(false)
+  completedAt       DateTime?
+  completedRevision Int?
+  updatedAt         DateTime  @updatedAt
+
+  @@id([userId, itemId])
+  @@index([itemId])
+  @@index([userId, bookmarked])
 }

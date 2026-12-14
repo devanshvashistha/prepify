@@ -8,7 +8,13 @@ After sign-in, students without a completed profile go to `/onboarding`. Save yo
 
 The dashboard shows your saved details and goal. Use `/profile` to edit your details or `/goal` to change your target. Each distinct selection records a pending evaluation request. Scores, benchmarks, gap calculations and recommendations depend on later phases. Unavailable dimensions have no numeric value.
 
-When upgrading from Phase 2.1 or Phase 3, run `npm run db:deploy`, reapply `prisma/runtime-grants.sql` as database owner, then run `npm run prisma:generate` and restart Next.js. The migrations include the three initial tiers and preserve access for existing administrators.
+When upgrading from Phase 2.1 through Phase 4, run `npm run db:deploy`, reapply `prisma/runtime-grants.sql` as database owner, run `npm run prisma:generate` and `npm run db:seed-learning`, then restart Next.js. The migrations include the three initial tiers and preserve access for existing administrators.
+
+### Learning
+
+Open [Learn](http://localhost:3000/learn) for DSA, DBMS, Operating Systems and Computer Networks. The starter curriculum includes 45 short lessons with ungraded self-checks. The [library](http://localhost:3000/library) supports search, subject, topic, type, problem difficulty and private bookmarks. External resources may change or require a separate account.
+
+You can preview a topic before finishing its prerequisites. Completion requires the full prerequisite chain. Finish every published subtopic to complete a topic. In a links-only topic, finish all published links. The next suggestion follows the first eligible unfinished topic in course order. Manual checkmarks never verify solves or change competency.
 
 ## Administration
 
@@ -17,13 +23,13 @@ Use the one-time bootstrap instructions under Authentication, verify the address
 | Permission | Scope |
 | --- | --- |
 | Manage student accounts | Search and filter students, disable accounts and restore access |
-| Manage subjects | Create, edit, archive and restore subjects in the internal catalog |
+| Manage subjects and curriculum | Manage subjects, units, topic prerequisites, lessons and external links |
 | Read audit history | Inspect changes, actors, targets, record IDs and UTC timestamps |
 | Manage administrators and permissions | Full access, including administrator status, promotion, demotion and delegation |
 
 In **Accounts**, choose **Manage access** on another verified, active account. Choose the administrator role and grant only the required permissions. Full access includes all other permissions. Delegated student managers cannot see or change administrator accounts. No administrator can change their own role, grants or status. Changes to access end the affected user's sessions. If a record has changed since the page loaded, refresh before retrying.
 
-Subject changes stay in the admin catalog. Archiving retains the record and its history. Student-facing lessons, resources and progress are separate Phase 5 work. The application database user has insert and read access to the audit log only.
+In [Content](http://localhost:3000/admin/content), open a subject to manage its curriculum. Publish the unit, topic and at least one item to make it visible. Keep prerequisites published so dependent topics can be completed. Changing lesson content or a link starts a new revision and retains bookmarks. Archiving hides content and preserves history. The application database user has insert and read access to the audit log only.
 
 ## Prerequisites
 
@@ -56,6 +62,8 @@ Use the server’s public key for local MySQL 8 password authentication. Resolve
 npm ci
 npm run db:deploy
 # Apply the runtime grants in the MySQL client here.
+npm run prisma:generate
+npm run db:seed-learning
 npm run dev
 ```
 
@@ -81,6 +89,7 @@ Rate limits use MySQL. Without a trusted client IP, requests share a per-path li
 | --- | --- |
 | `npm run dev` | Start the development server |
 | `npm run db:deploy` | Apply committed migrations with the CLI account |
+| `npm run db:seed-learning` | Install starter courses with the migration account. Existing course IDs are skipped. Resolve duplicate subject names before retrying. |
 | `npm run admin:bootstrap` | Create the first administrator once |
 | `npm run lint` | Run ESLint with zero warnings allowed |
 | `npm run typecheck` | Generate route types and check strict TypeScript |

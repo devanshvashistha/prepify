@@ -12,3 +12,8 @@ GRANT UPDATE (role, status) ON prepify.User TO 'prepify'@'127.0.0.1';
 GRANT INSERT, DELETE ON prepify.AdminGrant TO 'prepify'@'127.0.0.1';
 GRANT INSERT ON prepify.AuditEvent TO 'prepify'@'127.0.0.1';
 GRANT INSERT, UPDATE ON prepify.Subject TO 'prepify'@'127.0.0.1';
+GRANT INSERT, UPDATE ON prepify.StudyUnit TO 'prepify'@'127.0.0.1';
+GRANT INSERT, UPDATE ON prepify.StudyTopic TO 'prepify'@'127.0.0.1';
+GRANT INSERT, DELETE ON prepify.TopicRequirement TO 'prepify'@'127.0.0.1';
+GRANT INSERT, UPDATE ON prepify.StudyItem TO 'prepify'@'127.0.0.1';
+GRANT INSERT, UPDATE ON prepify.StudyMark TO 'prepify'@'127.0.0.1';

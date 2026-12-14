@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { subjects } from "@/server/repositories/admin";
 import { SubjectActions } from "@/components/admin/actions";
 import { Button } from "@/components/ui/button";
@@ -11,7 +12,7 @@ export default async function Content({ searchParams }: PageProps<"/admin/conten
         <h1>Subject catalog</h1>
         <SubjectActions />
       </div>
-      <p className="text-sm text-muted-foreground">Organize preparation subjects here. Changes stay in the admin catalog.</p>
+      <p className="text-sm text-muted-foreground">Students see published lessons and links in active subjects. Archiving hides the entire subject.</p>
       <form className="flex gap-2" action="/admin/content">
         <input name="q" type="search" defaultValue={q} maxLength={100} placeholder="Search subjects" aria-label="Search subjects"
           className="h-10 min-w-0 flex-1 rounded-md border bg-card px-3 text-sm" />
@@ -23,6 +24,7 @@ export default async function Content({ searchParams }: PageProps<"/admin/conten
             <p className="text-xs font-semibold text-primary">{subject.archived ? "Archived" : "Active"}</p>
             <h2 className="text-lg font-semibold">{subject.name}</h2>
             <p className="mb-2 flex-1 text-sm leading-6 text-muted-foreground">{subject.description}</p>
+            {!subject.archived && <Link className="text-sm font-semibold text-primary hover:underline" href={`/admin/content/${subject.id}`}>Manage curriculum →</Link>}
             <SubjectActions key={subject.updatedAt.toISOString()} subject={{
               id: subject.id, version: subject.updatedAt.toISOString(), archived: subject.archived,
               name: subject.name, description: subject.description,
