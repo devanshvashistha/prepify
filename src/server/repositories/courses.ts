@@ -4,7 +4,7 @@ import type { Prisma } from "@/generated/prisma/client";
 const order = [{ position: "asc" }, { title: "asc" }] as const;
 export const published = { published: true, archived: false };
 
-export async function readCourses(tx: Prisma.TransactionClient, userId: string, subjectId?: string) {
+export async function readCourses(tx: Prisma.TransactionClient, userId: string, subjectId?: string, includeNotes = true) {
   const subjects = await tx.subject.findMany({
     where: { archived: false, id: subjectId },
     orderBy: { name: "asc" },
@@ -16,8 +16,8 @@ export async function readCourses(tx: Prisma.TransactionClient, userId: string, 
           items: {
             where: published, orderBy: [...order],
             select: {
-              id: true, title: true, kind: true, revision: true, difficulty: true, url: true, notes: true,
-              marks: { where: { userId }, select: { bookmarked: true, completedRevision: true } },
+              id: true, title: true, kind: true, revision: true, difficulty: true, url: true, notes: includeNotes,
+              marks: { where: { userId }, select: { bookmarked: true, completedRevision: true, completedAt: true } },
             },
           },
         },
@@ -31,6 +31,9 @@ export async function readCourses(tx: Prisma.TransactionClient, userId: string, 
         const items = topic.items.map(({ marks, notes, ...item }) => ({
           ...(item.kind === "READING" && notes && { reading: notes }),
           ...item, saved: !!marks[0]?.bookmarked, done: marks[0]?.completedRevision === item.revision,
+          ...(marks[0]?.completedRevision === item.revision && marks[0].completedAt && {
+            markedDay: marks[0].completedAt.toISOString().slice(0, 10),
+          }),
           revised: !!marks[0]?.completedRevision && marks[0].completedRevision !== item.revision,
         }));
         const lessons = items.filter(i => i.kind === "LESSON");

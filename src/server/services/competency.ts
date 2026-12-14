@@ -6,14 +6,17 @@ import { learnerId } from "./student";
 import { currentConfig, lockLearner } from "./scoring";
 import { readGaps, reconcile } from "./gaps";
 import { readVersions } from "./roadmap";
+import { readCourses } from "@/server/repositories/courses";
 
 export async function studentRoadmap(page?: number) {
   const userId = await learnerId();
   return db.$transaction(async tx => {
     await lockLearner(tx, userId);
-    const { current } = await readGaps(tx, userId);
-    return { current, ...await readVersions(tx, userId, !!current, page) };
-  }, { timeout: 20000 });
+    // The dashboard can share the same published lessons and marks with the plan.
+    const courses = page === undefined ? await readCourses(tx, userId, undefined, false) : undefined;
+    const { current } = await readGaps(tx, userId, undefined, courses);
+    return { current, courses, ...await readVersions(tx, userId, !!current, page) };
+  }, { maxWait: 5000, timeout: 20000 });
 }
 
 export async function goalComparison(page?: number) {

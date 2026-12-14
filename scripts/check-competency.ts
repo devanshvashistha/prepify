@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { evaluate, type Evidence } from "../src/lib/competency";
 import { dimensions, rubric } from "../src/validation/scoring";
+import { targets } from "../src/validation/benchmarks";
+import { compare } from "../src/lib/gaps";
+import { buildPlan } from "../src/lib/roadmap";
+import type { Topic } from "../src/server/repositories/courses";
 
 const migration = readFileSync("prisma/migrations/20261214210000_competency/migration.sql", "utf8");
 const config = rubric.parse(JSON.parse(migration.match(/VALUES \(1, 1, '([^']+)'/)![1]));
@@ -83,4 +87,28 @@ assert.equal(evaluate(make(3).map(e => ({ ...e, occurredAt: ago(27) })), config,
 const later = evaluate(base, config, new Date(+at + 35 * 86400000));
 assert.equal(later.scores.consistency.score, null);
 assert.equal(later.scores.depth.score, balanced.depth.score);
-console.log("All synthetic scoring checks passed.");
+// Exercise the score → gap → recommendation boundary with the original benchmarks.
+const sql = readFileSync("prisma/migrations/20261214220000_benchmarks/migration.sql", "utf8");
+const [service, product] = [...sql.matchAll(/'(\{"dsa".*?\})'/g)].map(m => targets.parse(JSON.parse(m[1])));
+const catalog: Topic[] = (["EASY", "HARD"] as const).map(difficulty => ({
+  id: difficulty, title: difficulty, complete: false, blocked: false, requires: [], count: 0, total: 1,
+  items: [{ id: difficulty, kind: "PROBLEM", difficulty, url: null, title: difficulty,
+    done: false, saved: false, revised: false, revision: 1 }],
+}));
+function recommend(scores: typeof balanced, goal = product) {
+  const rows = compare(scores, goal);
+  const plan = buildPlan("fixture", "Fixture", rows, catalog);
+  assert.deepEqual(plan.unknown, dimensions.filter(key => scores[key].score === null));
+  assert.ok(plan.priorities.every(([key]) => scores[key].score !== null));
+  return plan;
+}
+assert.equal(recommend(narrow).steps[0].key, "breadth");
+assert.equal(recommend(sparse).steps[0].key, "consistency");
+assert.equal(recommend(easy).steps[0].id, "HARD");
+assert.equal(recommend(balanced, service).steps.length, 0);
+assert.equal(recommend(balanced).steps[0].key, "depth");
+assert.deepEqual(recommend(evaluate(Object.values(partialPlatforms).flat(), config, at).scores), recommend(balanced));
+assert.deepEqual(recommend(stale).unknown, ["consistency"]);
+assert.equal(recommend(missing).priorities.length, 0);
+assert.deepEqual(recommend(noTopics).unknown, ["dsa", "breadth"]);
+console.log("All synthetic scoring and recommendation checks passed.");

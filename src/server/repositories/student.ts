@@ -11,9 +11,24 @@ export function findProfile(userId: string) {
   return db.studentProfile.findUnique({
     where: { userId },
     select: {
-      institution: true, degree: true, discipline: true, graduationYear: true,
+      institution: true, degree: true, discipline: true, graduationYear: true, deletionRequestedAt: true,
       completedAt: true, tier: { select: { ...tierFields, active: true } },
     },
+  });
+}
+
+export function changeDeletionRequest(userId: string, requested: boolean) {
+  return db.$transaction(async tx => {
+    const { count } = await tx.studentProfile.updateMany({
+      where: { userId, deletionRequestedAt: requested ? null : { not: null } },
+      data: { deletionRequestedAt: requested ? new Date() : null },
+    });
+    if (!count) return false;
+    await tx.auditEvent.create({ data: {
+      actorId: userId, targetId: userId,
+      action: requested ? "DELETION_REQUESTED" : "DELETION_CANCELLED",
+    } });
+    return true;
   });
 }
 

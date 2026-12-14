@@ -158,4 +158,10 @@ Rate limits use MySQL. Without a trusted client IP, requests share a per-path li
 - `src/lib` holds shared helpers. `src/validation` holds Zod schemas. `src/server` owns environment access, the Prisma singleton, services and repositories.
 - `prisma/schema.prisma` defines the MySQL provider and generator. The MariaDB connector comes through `@prisma/adapter-mariadb`. Generated files under `src/generated/prisma` stay untracked.
 
+## Integration checks
+
+See the [Phase 13 QA matrix and release blockers](docs/QA.md) for the isolated test setup, commands and dashboard load results. Run migrations before starting this version. Students with a saved profile can request or withdraw account deletion under My profile. Staff with student management access can filter Accounts by deletion requests. Requests require manual review and leave the account active.
+
+Dashboard practice dates are reported separately from current lesson checkmarks over seven UTC days. A seven-day update warning concerns import freshness only. Score changes compare consecutive snapshots using the same scoring configuration.
+
 See the [master plan](PREPIFY_MASTER_PLAN.md), [contributor rules](AGENTS.md) and [development log](docs/DEVELOPMENT_LOG.md).

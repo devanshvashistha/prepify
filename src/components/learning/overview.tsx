@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Binary, Cpu, Database, Globe, BookOpen } from "lucide-react";
-import { learning } from "@/server/services/learning";
+import { learning, recentStudyDays, type Course } from "@/server/services/learning";
 
 const styles = new Map([
   ["dsa", [Binary, "bg-accent text-primary"] as const],
@@ -22,8 +22,9 @@ export function Progress({ count, total }: { count: number; total: number }) {
   );
 }
 
-export async function StudyOverview({ compact = false }: { compact?: boolean }) {
-  const courses = await learning();
+export async function StudyOverview({ compact = false, data }: { compact?: boolean; data?: Course[] }) {
+  const courses = data ?? await learning();
+  const days = recentStudyDays(courses);
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -31,6 +32,9 @@ export async function StudyOverview({ compact = false }: { compact?: boolean }) 
         <Link href="/library?saved=yes" className="text-sm font-semibold text-primary hover:underline">My bookmarks →</Link>
       </div>
       <p className="text-sm text-muted-foreground">Topics reflect your manual checkmarks. Coding competency is measured separately.</p>
+      {!!courses.length && <p className="text-sm font-medium">{days
+        ? `Current lessons marked complete on ${days} of the last 7 days (UTC).`
+        : "No current lessons marked complete in the last 7 days (UTC)."}</p>}
       {!courses.length && <p>No lessons are published yet.</p>}
       <div className={compact ? "grid gap-4 sm:grid-cols-2 xl:grid-cols-4" : "grid gap-5 lg:grid-cols-2"}>
         {courses.map(course => {

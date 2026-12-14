@@ -14,7 +14,7 @@ import { InboxSummary } from "@/components/inbox-summary";
 export default async function Home() {
   const { name, email, profile } = await getStudent();
   if (!profile?.completedAt || !profile.tier) redirect("/onboarding");
-  const { current, latest } = await studentRoadmap();
+  const { current, latest, courses } = await studentRoadmap();
 
   return (
     <div className="space-y-6">
@@ -51,7 +51,7 @@ export default async function Home() {
       <RoadmapSummary latest={latest} />
       <GapSummary current={current} />
       <CodingSummary />
-      <StudyOverview compact />
+      <StudyOverview compact data={courses} />
       <AttemptHistory compact />
       <div className="grid gap-6 xl:grid-cols-2">
         <section className="min-w-0 rounded-2xl border bg-card p-5 sm:p-6">

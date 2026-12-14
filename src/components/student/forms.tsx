@@ -36,10 +36,10 @@ function useSave() {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input),
       });
       if (response.status === 401) return window.location.replace("/login");
-      if (response.status === 409) return setError("Your choices changed. Refresh and select an available goal.");
+      if (response.status === 409) return setError("Your options changed. Refresh and try again.");
       if (!response.ok) return setError("Couldn’t save your changes. Check the details and try again.");
       const { next } = await response.json();
-      window.location.replace(next === "/onboarding" ? next : "/");
+      window.location.replace(next === "/onboarding" || next === "/profile" ? next : "/");
     } catch {
       setError("We couldn’t reach Prepify. Try again when you’re back online.");
     } finally {
@@ -47,6 +47,18 @@ function useSave() {
     }
   }
   return { pending, error, save };
+}
+
+export function DeletionRequest({ requested }: { requested: boolean }) {
+  const { pending, error, save } = useSave();
+  return <details open={requested} className="mt-8 border-t pt-5 text-sm">
+    <summary className="cursor-pointer font-semibold">{requested ? "Deletion requested · awaiting review" : "Account and data deletion"}</summary>
+    <p className="my-3">An administrator will review your request. Your account remains active until processing. You can withdraw a pending request.</p>
+    <Button variant="ghost" disabled={pending} onClick={() => save({ step: "deletion", requested: !requested })}>
+      {requested ? "Withdraw request" : "Request account deletion"}
+    </Button>
+    {error && <p role="alert">{error}</p>}
+  </details>;
 }
 
 const fields = [

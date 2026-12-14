@@ -30,6 +30,7 @@ export const adminChange = z.discriminatedUnion("action", [
 export type AdminChange = z.infer<typeof adminChange>;
 
 export const filters = z.object({
+  deletion: z.literal("yes").optional().catch(undefined),
   q: z.string().trim().max(100).catch(""),
   page: z.coerce.number().int().positive().max(100000).catch(1),
   status: z.enum(AccountStatus).optional().catch(undefined),

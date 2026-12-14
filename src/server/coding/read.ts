@@ -18,6 +18,8 @@ export const profiles = cache(async () => {
     },
   });
   return data.map(row => ({
+    stale: !!(row.lastSyncAt || row.lastImportAt) &&
+      Math.max(row.lastSyncAt?.getTime() ?? 0, row.lastImportAt?.getTime() ?? 0) < Date.now() - 7 * 86400000,
     ...row, url: adapters[row.platform].url(row.handle), enabled: configured(row.platform),
   }));
 });

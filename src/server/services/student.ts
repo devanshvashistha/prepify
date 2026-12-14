@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { requireRole, currentUser } from "./access";
-import { findProfile, listActiveTiers, saveAcademics, saveGoal } from "@/server/repositories/student";
+import { changeDeletionRequest, findProfile, listActiveTiers, saveAcademics, saveGoal } from "@/server/repositories/student";
 import { studentUpdate } from "@/validation/student";
 
 export const getStudent = cache(async () => {
@@ -35,6 +35,10 @@ export async function updateStudent(input: unknown) {
   if (user.role !== "STUDENT") return { status: 403 };
   const result = studentUpdate.safeParse(input);
   if (!result.success) return { status: 400 };
+  if (result.data.step === "deletion") {
+    const saved = await changeDeletionRequest(user.id, result.data.requested);
+    return saved ? { status: 200, next: "/profile" } : { status: 409 };
+  }
   if (result.data.step === "academics") {
     const complete = await saveAcademics(user.id, result.data);
     return { status: 200, next: complete ? "/" : "/onboarding" };

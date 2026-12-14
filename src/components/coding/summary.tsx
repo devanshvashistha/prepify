@@ -15,8 +15,10 @@ export async function CodingSummary() {
         {connections.map(p => <p key={p.id} className="wrap-anywhere">
           <strong>{platforms[p.platform]} · {p.handle}</strong> · {p.runs[0] ? (p.runs[0].source === "FILE" ? "File" : "Sync") + " · " + messages[p.runs[0].state] : "No runs"}
           {p.lastSyncAt ? <> · Last sync <LocalTime iso={p.lastSyncAt.toISOString()} /></> : " · Never synced"}
+          {p.lastImportAt && <> · Last file <LocalTime iso={p.lastImportAt.toISOString()} /></>}
+          {p.stale && <strong> · Data may be stale (over 7 days since last update)</strong>}
         </p>)}
-        <p className="pt-2 font-medium">{recent.count} distinct problems across connected profiles</p>
+        <p className="pt-2 font-medium">{recent.count ? `${recent.count} distinct problems across connected profiles` : "No imported activity available"}</p>
         {recent.items.map(item => <p className="wrap-anywhere text-muted-foreground" key={item.key}>
           {platforms[item.platform]} · {item.title ?? item.problemId} · {item.source === "FILE" ? "Unverified file" : "Feed"} · {item.occurredAt ?
             <LocalTime iso={item.occurredAt.toISOString()} /> : "Date unavailable"}

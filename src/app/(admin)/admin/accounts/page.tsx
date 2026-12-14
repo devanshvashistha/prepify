@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { permissionLabels } from "@/validation/admin";
 
 export default async function Accounts({ searchParams }: PageProps<"/admin/accounts">) {
-  const { rows, viewer, full, q, role, status, page, more } = await accounts(await searchParams);
+  const { rows, viewer, full, q, role, status, page, more, deletion } = await accounts(await searchParams);
   return (
     <>
       <h1>{full ? "Accounts and access" : "Student accounts"}</h1>
@@ -18,6 +18,7 @@ export default async function Accounts({ searchParams }: PageProps<"/admin/accou
         <select name="status" aria-label="Account status" defaultValue={status ?? ""} className="h-10 rounded-md border bg-card px-3">
           <option value="">All statuses</option><option value="ACTIVE">Active</option><option value="DISABLED">Disabled</option>
         </select>
+        <label className="flex items-center gap-2"><input type="checkbox" name="deletion" value="yes" defaultChecked={!!deletion} />Deletion requested</label>
         <Button type="submit">Filter</Button>
       </form>
       <ul className="divide-y rounded-xl border bg-card">
@@ -26,6 +27,9 @@ export default async function Accounts({ searchParams }: PageProps<"/admin/accou
             <div className="min-w-0 flex-1 basis-64 space-y-1 wrap-anywhere">
               <p className="font-semibold">{user.name}{viewer.id === user.id && " (you)"}</p>
               <p className="text-muted-foreground">{user.email}</p>
+              {user.studentProfile?.deletionRequestedAt && <p className="font-medium text-destructive">
+                Deletion requested · {user.studentProfile.deletionRequestedAt.toISOString().slice(0, 10)} UTC
+              </p>}
               <p className="text-xs">{user.role === "ADMIN" ? "Administrator" : "Student"} · {user.emailVerified ? "Verified" : "Awaiting verification"} · <span className={user.status === "ACTIVE" ? "text-primary" : "text-destructive"}>{user.status === "ACTIVE" ? "Active" : "Disabled"}</span></p>
               {user.role === "ADMIN" && <p className="text-xs text-muted-foreground">
                 {user.grants.map(g => permissionLabels[g.permission]).join(" · ")}
@@ -40,7 +44,7 @@ export default async function Accounts({ searchParams }: PageProps<"/admin/accou
         ))}
       </ul>
       {!rows.length && <p>No matching accounts. Try another name or filter.</p>}
-      <Pager page={page} more={more} params={{ q, role, status }} />
+      <Pager page={page} more={more} params={{ q, role, status, deletion }} />
     </>
   );
 }

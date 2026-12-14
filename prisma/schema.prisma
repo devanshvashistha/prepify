@@ -148,18 +148,19 @@ model Subject {
 }
 
 model StudentProfile {
-  userId         String          @id
-  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  institution    String          @db.VarChar(160)
-  discipline     String          @db.VarChar(120)
-  degree         String?         @db.VarChar(100)
-  graduationYear Int             @db.UnsignedSmallInt
-  tierId         String?         @db.VarChar(64)
-  tier           PlacementTier?  @relation(fields: [tierId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  completedAt    DateTime?
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
-  goalSelections GoalSelection[]
+  userId              String          @id
+  user                User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  institution         String          @db.VarChar(160)
+  discipline          String          @db.VarChar(120)
+  degree              String?         @db.VarChar(100)
+  graduationYear      Int             @db.UnsignedSmallInt
+  tierId              String?         @db.VarChar(64)
+  tier                PlacementTier?  @relation(fields: [tierId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  completedAt         DateTime?
+  deletionRequestedAt DateTime?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  goalSelections      GoalSelection[]
 
   @@index([tierId])
 }

@@ -5,7 +5,7 @@ import { db } from "@/server/db";
 import { currentUser, requireRole } from "./access";
 import { getStudent } from "./student";
 import { mark } from "@/validation/learning";
-import { published, readCourses } from "@/server/repositories/courses";
+import { published, readCourses, type Course } from "@/server/repositories/courses";
 import { lockLearner } from "./scoring";
 import { reconcile } from "./gaps";
 export type { Course, Topic, Item } from "@/server/repositories/courses";
@@ -15,6 +15,17 @@ export const learning = cache(async (subjectId?: string) => {
   if (!(await getStudent()).profile?.completedAt) redirect("/onboarding");
   return readCourses(db, student.id, subjectId);
 });
+
+export function recentStudyDays(courses: Course[]) {
+  const start = new Date();
+  start.setUTCDate(start.getUTCDate() - 6);
+  const first = start.toISOString().slice(0, 10);
+  const days = new Set<string>();
+  for (const course of courses) for (const topic of course.topics) for (const item of topic.items) {
+    if (item.kind === "LESSON" && item.markedDay && item.markedDay >= first) days.add(item.markedDay);
+  }
+  return days.size;
+}
 
 export async function lessonNotes(subjectId: string, topicId: string) {
   const [course] = await learning(subjectId);

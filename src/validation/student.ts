@@ -13,6 +13,7 @@ export const academics = z.strictObject({
 });
 
 export const studentUpdate = z.discriminatedUnion("step", [
+  z.strictObject({ step: z.literal("deletion"), requested: z.boolean() }),
   academics.extend({ step: z.literal("academics") }),
   z.strictObject({ step: z.literal("goal"), tierId: z.string().trim().min(1).max(64) }),
 ]);

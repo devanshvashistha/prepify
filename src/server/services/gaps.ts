@@ -5,6 +5,7 @@ import { compare, type Comparison } from "@/lib/gaps";
 import { targets } from "@/validation/benchmarks";
 import { captureScore } from "./scoring";
 import { recordRoadmap } from "./roadmap";
+import type { Course } from "@/server/repositories/courses";
 
 type Tx = Prisma.TransactionClient;
 const latest = (tx: Tx, userId: string) => tx.competencySnapshot.findFirst({
@@ -13,7 +14,7 @@ const latest = (tx: Tx, userId: string) => tx.competencySnapshot.findFirst({
 });
 
 // Call under lockLearner. A goal switch reuses the exact score, even across a UTC boundary.
-export async function reconcile(tx: Tx, userId: string, rescore = false) {
+export async function reconcile(tx: Tx, userId: string, rescore = false, courses?: Course[]) {
   let score = rescore ? null : await latest(tx, userId);
   const created = !score && await captureScore(tx, userId);
   score ??= await latest(tx, userId);
@@ -39,23 +40,26 @@ export async function reconcile(tx: Tx, userId: string, rescore = false) {
     if (!benchmark) continue;
     const refs = { selectionId: selection.id, competencyId: score.id, benchmarkId: benchmark.id };
     const saved = await tx.gapSnapshot.findUnique({
-      where: { selectionId_competencyId_benchmarkId: refs }, select: { id: true },
+      where: { selectionId_competencyId_benchmarkId: refs }, select: { id: true, result: true },
     }) ?? await tx.gapSnapshot.create({
       data: { ...refs, tierName: benchmark.tier.name,
         result: compare((score.result as unknown as Evaluation).scores, targets.parse(benchmark.targets)) },
-      select: { id: true },
+      select: { id: true, result: true },
     });
     if (!selection.evaluatedAt) await tx.goalSelection.update({
       where: { id: selection.id }, data: { evaluatedAt: new Date() },
     });
-    if (current && current.id === selection.id) currentId = saved.id;
+    if (current && current.id === selection.id) {
+      currentId = saved.id;
+      await recordRoadmap(tx, userId, saved.id, { id: selection.tierId, name: benchmark.tier.name },
+        saved.result as unknown as Comparison, courses);
+    }
   }
-  if (currentId) await recordRoadmap(tx, userId, currentId);
   return { created, currentId };
 }
 
-export async function readGaps(tx: Tx, userId: string, page?: number) {
-  const { currentId } = await reconcile(tx, userId);
+export async function readGaps(tx: Tx, userId: string, page?: number, courses?: Course[]) {
+  const { currentId } = await reconcile(tx, userId, false, courses);
   const select = {
     id: true, tierName: true, result: true, evaluatedAt: true,
     selection: { select: { evaluationRequestedAt: true, tier: { select: { name: true } } } },

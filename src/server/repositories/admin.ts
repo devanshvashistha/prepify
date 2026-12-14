@@ -33,20 +33,22 @@ export async function overview() {
 
 export async function accounts(query: unknown) {
   const viewer = await requirePermission("STUDENTS");
-  const { q, role, status, page } = filters.parse(query);
+  const { q, role, status, page, deletion } = filters.parse(query);
   const full = viewer.grants.includes("ACCESS");
   const rows = await db.user.findMany({
     where: {
       role: full ? role : "STUDENT", status,
+      studentProfile: deletion ? { deletionRequestedAt: { not: null } } : undefined,
       OR: [{ name: { contains: q } }, { email: { contains: q } }],
     },
     select: {
       id: true, name: true, email: true, emailVerified: true, role: true, status: true,
+      studentProfile: { select: { deletionRequestedAt: true } },
       updatedAt: true, grants: { select: { permission: true } },
     },
     orderBy: [{ name: "asc" }, { id: "asc" }], ...paging(page),
   });
-  return { viewer, full, q, role, status, page, rows: rows.slice(0, limit), more: rows.length > limit };
+  return { viewer, full, q, role, status, deletion, page, rows: rows.slice(0, limit), more: rows.length > limit };
 }
 
 export async function subjects(query: unknown) {

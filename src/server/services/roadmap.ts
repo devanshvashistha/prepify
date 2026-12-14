@@ -3,20 +3,16 @@ import { createHash } from "node:crypto";
 import type { Prisma } from "@/generated/prisma/client";
 import { buildPlan, explain, type Plan } from "@/lib/roadmap";
 import type { Comparison } from "@/lib/gaps";
-import { readCourses } from "@/server/repositories/courses";
+import { readCourses, type Course } from "@/server/repositories/courses";
 import { notify } from "./notices";
 
 type Tx = Prisma.TransactionClient;
 
 // The caller holds the same learner lock as scoring, goal and completion writes.
-export async function recordRoadmap(tx: Tx, userId: string, gapId: string) {
-  const gap = await tx.gapSnapshot.findFirstOrThrow({
-    where: { id: gapId, selection: { userId }, competency: { userId } },
-    select: { result: true, selection: { select: { tier: { select: { id: true, name: true } } } } },
-  });
-  const { tier } = gap.selection;
-  const rows = gap.result as unknown as Comparison;
-  const [course] = rows.some(r => r.priority) ? await readCourses(tx, userId, "dsa") : [];
+export async function recordRoadmap(tx: Tx, userId: string, gapId: string,
+  tier: { id: string; name: string }, rows: Comparison, courses?: Course[]) {
+  const course = courses ? courses.find(c => c.id === "dsa") :
+    rows.some(r => r.priority) ? (await readCourses(tx, userId, "dsa", false))[0] : undefined;
   const plan = buildPlan(tier.id, tier.name, rows, course?.topics ?? []);
   const fingerprint = createHash("sha256").update(JSON.stringify(plan)).digest("hex");
   const previous = await tx.roadmapVersion.findFirst({

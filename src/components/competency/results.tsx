@@ -8,16 +8,19 @@ import { LocalTime } from "@/components/assessments/runner";
 type Snapshot = Awaited<ReturnType<typeof snapshots>>["items"][number];
 const format = (value: number) => Number(value.toFixed(2));
 
-function Scores({ row, compact }: { row?: Snapshot; compact?: boolean }) {
+function Scores({ row, previous, compact }: { row?: Snapshot; previous?: Snapshot; compact?: boolean }) {
   return <ul className={compact ? "divide-y" : "grid gap-4 lg:grid-cols-2"}>
     {dimensions.map(key => {
       const item = row?.result.scores[key];
       const score = item?.score;
+      const prior = previous?.result.scores[key].score;
+      const delta = score != null && prior != null ? format(score - prior) : null;
       return <li key={key} className={compact ? "py-3 text-sm" : "min-w-0 space-y-4 rounded-xl border bg-card p-5"}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-medium">{labels[key]}</span>
           <span className={score == null ? "text-sm text-muted-foreground" : "font-semibold text-primary tabular-nums"}>
             {score == null ? "Unavailable" : score + " / 100"}
+            {!!delta && <span className="ml-2 text-xs">({delta > 0 ? "+" : ""}{delta} vs previous)</span>}
           </span>
         </div>
         {score != null && <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
@@ -68,12 +71,13 @@ export function SnapshotReport({ row }: { row: Snapshot }) {
 }
 
 export async function CompetencySummary() {
-  const { items: [row] } = await snapshots();
+  const { items: [row, prior] } = await snapshots(1, 2);
   return <section className="min-w-0 space-y-3 rounded-2xl border bg-card p-5 sm:p-6">
     <h2 className="flex items-center gap-2 font-semibold"><ChartNoAxesColumn className="text-primary" /> Coding competency</h2>
     <p className="text-sm text-muted-foreground">{row ? <>Provisional · v{row.version} · <LocalTime iso={row.evaluatedAt.toISOString()} />
       {!!row.result.quality.file && " · Includes unverified imports"}{row.stale && " · Refresh available"}</> : "Import coding activity or run your first evaluation."}</p>
-    <Scores row={row} compact />
+    {prior && prior.version !== row.version && <p className="text-sm">Scoring rules changed since v{prior.version}.</p>}
+    <Scores row={row} previous={prior?.version === row?.version ? prior : undefined} compact />
     <Link href="/competency" className="block text-sm font-semibold text-primary">Evidence and history →</Link>
   </section>;
 }

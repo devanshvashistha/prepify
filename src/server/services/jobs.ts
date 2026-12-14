@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import type { Job } from "@/generated/prisma/client";
+import type { Job, Prisma } from "@/generated/prisma/client";
 import { attemptLimit, jobResult, weekStart } from "@/lib/schedule";
 import { CodingPlatform } from "@/generated/prisma/enums";
 import { db } from "@/server/db";
@@ -12,15 +12,17 @@ export const eligible = {
   role: "STUDENT", status: "ACTIVE", emailVerified: true, studentProfile: { completedAt: { not: null } },
 } as const;
 
-async function enqueue(now: Date) {
+async function enqueue(tx: Prisma.TransactionClient, now: Date) {
+  // Serialize only weekly slot allocation. Workers claim and run outside this lock.
+  await tx.$queryRaw`SELECT id FROM Schedule WHERE id = 1 FOR UPDATE`;
   const week = weekStart(now);
-  const settings = await db.schedule.findUniqueOrThrow({ where: { id: 1 } });
-  const profiles = settings.sync ? await db.codingProfile.findMany({
+  const settings = await tx.schedule.findUniqueOrThrow({ where: { id: 1 } });
+  const profiles = settings.sync ? await tx.codingProfile.findMany({
     where: { platform: { in: Object.values(CodingPlatform).filter(configured) },
       disconnectedAt: null, user: eligible, jobs: { none: { week } } },
     orderBy: { id: "asc" }, take: 100, select: { id: true, userId: true },
   }) : [];
-  const students = settings.evaluate ? await db.user.findMany({
+  const students = settings.evaluate ? await tx.user.findMany({
     where: { ...eligible, jobs: { none: { week, profileId: null } } },
     orderBy: { id: "asc" }, take: 100, select: { id: true },
   }) : [];
@@ -29,7 +31,7 @@ async function enqueue(now: Date) {
     ...profiles.map(p => ({ userId: p.userId, week, slot: slot("sync-" + p.id), profileId: p.id })),
     ...students.map(u => ({ userId: u.id, week, slot: slot("evaluate-" + u.id), profileId: null })),
   ];
-  return data.length ? (await db.job.createMany({ data, skipDuplicates: true })).count : 0;
+  return data.length ? (await tx.job.createMany({ data, skipDuplicates: true })).count : 0;
 }
 
 async function claim(id: string) {
@@ -95,7 +97,7 @@ export async function runJob(id: string) {
 
 export async function tick() {
   const now = new Date();
-  const queued = await enqueue(now);
+  const queued = await db.$transaction(tx => enqueue(tx, now), { isolationLevel: "ReadCommitted" });
   const jobs = await db.job.findMany({
     where: { state: { in: ["RUNNING", "QUEUED"] }, dueAt: { lte: new Date() } },
     orderBy: [{ dueAt: "asc" }, { id: "asc" }], take: 3, select: { id: true },
