@@ -10,6 +10,7 @@ import { login, registration, recovery, password } from "@/validation/auth";
 import { Button } from "./ui/button";
 
 const forms = {
+  resend: { title: "Request a verification link", action: "Send verification link", path: "send-verification-email", schema: recovery },
   login: { title: "Welcome back", action: "Sign in", path: "sign-in/email", schema: login },
   register: { title: "Create your account", action: "Create account", path: "sign-up/email", schema: registration },
   "forgot-password": { title: "Forgot your password?", action: "Request reset link", path: "request-password-reset", schema: recovery },
@@ -41,12 +42,15 @@ export function AuthForm({ mode }: { mode: Mode }) {
     if (!response || response.status >= 500) return setError("This service is unavailable. Please try again later.");
     if (response.status === 429) return setError("Too many attempts. Please wait a minute and retry.");
     if (!response.ok) {
+      if (mode === "login" && response.status === 403) return setError("Verify your email before signing in.");
       if (mode === "login") return setError("Unable to sign in. Check your email and password.");
       if (mode === "reset-password") return setError("This link is invalid or expired. Request a new link.");
       return setError("Unable to complete your request. Check your details and retry.");
     }
     if (mode === "login") return window.location.replace("/");
-    if (mode === "register") return setMessage("If this address is new, your account is ready. Sign in to continue.");
+    if (mode === "register" || mode === "resend") {
+      return setMessage("If your account needs verification, check your inbox. Open the latest link within 30 minutes and confirm your email before signing in.");
+    }
     if (mode === "forgot-password") return setMessage("If an account exists, check your inbox for a link. It expires in 15 minutes.");
     window.history.replaceState(null, "", "/reset-password");
     setMessage("Password updated. Sign in with your new password.");
@@ -64,7 +68,8 @@ export function AuthForm({ mode }: { mode: Mode }) {
           <h1>{title}</h1>
           <p className="mt-2 mb-8 text-sm text-muted-foreground">
             {mode === "login" && "Sign in to your Prepify workspace."}
-            {mode === "register" && "Register as a student using your email."}
+            {mode === "register" && "Use an email you can verify to create a student account."}
+            {mode === "resend" && "Enter your account email. A new link replaces your previous one."}
             {mode === "forgot-password" && "Enter the email you used to sign up."}
             {mode === "reset-password" && "Choose a new password for your account."}
           </p>
@@ -79,7 +84,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
                 <input {...register("email")} type="email" autoComplete="email" className={input} />
               </label>
             )}
-            {mode !== "forgot-password" && (
+            {mode !== "forgot-password" && mode !== "resend" && (
               <div>
                 <div className="flex justify-between">
                   <label htmlFor="password">{mode === "reset-password" ? "New password" : "Password"}</label>
@@ -106,6 +111,9 @@ export function AuthForm({ mode }: { mode: Mode }) {
         </>
       )}
       <div className="mt-7 text-center text-sm text-muted-foreground">
+        {(mode === "login" || (mode === "register" && message)) && (
+          <p className="mb-3"><Link className={link} href="/resend-verification">Resend verification email</Link></p>
+        )}
         {mode === "login" ? <>New to Prepify? <Link href="/register" className={link}>Create account</Link></>
           : <Link href="/login" className={link}>Back to sign in</Link>}
       </div>

@@ -1,6 +1,6 @@
 # Prepify
 
-Phase 2 adds email and password authentication to the Next.js shell. Students use `/` and administrators use `/admin`. The database probe at `/api/health` remains public. Student profiles and onboarding follow in Phase 3.
+Prepify requires a verified email and an active account. Students use `/` and administrators use `/admin`. The database probe at `/api/health` remains public. Student profiles and onboarding follow in Phase 3.
 
 ## Prerequisites
 
@@ -42,11 +42,13 @@ Next.js validates configuration before development, type generation, builds and 
 
 ## Authentication
 
-Use [registration](http://localhost:3000/register) to create a student, then [sign in](http://localhost:3000/login). Public registration accepts a name, email and password of 12–128 characters. Email ownership is not verified during registration. Better Auth manages password hashing and database-backed sessions with a seven-day expiry. The server checks current role and account status on protected requests.
+Use [registration](http://localhost:3000/register) to create a student with a name, email and password of 12–128 characters. Open the latest verification link, select **Confirm email address**, then [sign in](http://localhost:3000/login). Each link works once within 30 minutes. Opening the page alone leaves the link valid.
+
+For an existing unverified account, a new administrator or an expired link, [request a new verification email](http://localhost:3000/resend-verification). A new link replaces the previous one. Resends are limited to three requests per minute per client IP or shared bucket. Better Auth manages password hashing and seven-day database sessions. Protected pages check current verification, role and status. Confirmation clears earlier sessions and requires a fresh sign-in.
 
 To provision the first administrator, supply `ADMIN_NAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` through a trusted terminal session or secret manager. Run `npm run admin:bootstrap`, then clear these variables. Use a new email you control. The command creates one account and an audit entry in a transaction. It refuses existing users and a second administrator. There are no default credentials.
 
-For [password recovery](http://localhost:3000/forgot-password), set `SMTP_URL` to an authenticated `smtps://` URL and `SMTP_FROM` to the sender address. Without both settings, development captures reset messages in ignored `private/mail/` and production returns HTTP 503 for recovery requests. Treat these files as credentials and remove them after testing. Links expire after 15 minutes. Resetting a password revokes prior sessions.
+For verification and [password recovery](http://localhost:3000/forgot-password), set `SMTP_URL` to an authenticated `smtps://` URL and `SMTP_FROM` to the sender address. When both are omitted, development captures messages in ignored `private/mail/`. Open the newest matching text file and copy the entire link, including the fragment after `#`, into your browser. Treat these files as credentials and remove them after testing. In production, registration, resend and recovery requests return HTTP 503 if mail is unconfigured. Delivery runs after the response. Check server logs for delivery errors. Reset links expire after 15 minutes. A password reset revokes prior sessions and does not bypass verification.
 
 Rate limits use MySQL. Without a trusted client IP, requests share a per-path limit. For production, configure `TRUSTED_IP_HEADER` only behind a proxy that overwrites it and blocks direct origin access. Never expose the development server publicly.
 

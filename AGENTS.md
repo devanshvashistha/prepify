@@ -12,6 +12,7 @@ Read `PREPIFY_MASTER_PLAN.md` before every phase. It is the approved source of t
 - Install only needed dependencies, avoid overlapping libraries, pin compatible versions, document choices and verify official compatibility.
 
 ## Authorization (§4.3)
+- Require active, email-verified accounts for protected access, including existing sessions. Keep verification and recovery available before login (§5.1).
 - Enforce least privilege and ownership on every protected server operation; check admin permissions on every admin mutation. Never trust browser roles or owner IDs. Prevent IDOR, audit important admin changes and avoid unnecessary admin access to private credentials.
 
 ## Mandatory business invariants (§6)

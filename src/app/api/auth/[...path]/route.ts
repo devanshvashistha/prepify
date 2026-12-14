@@ -1,12 +1,13 @@
 import { auth, origins } from "@/server/auth";
-import { canRecover } from "@/server/services/recovery";
-import { endpoints } from "@/validation/auth";
+import { canSendMail } from "@/server/services/mail";
+import { confirmEmail } from "@/server/services/email-verification";
+import { confirmation, endpoints } from "@/validation/auth";
 
 export async function POST(request: Request) {
   const url = new URL(request.url);
   const path = url.pathname.slice("/api/auth/".length);
   const schema = endpoints.get(path);
-  if (!schema || url.search) return new Response(null, { status: 404 });
+  if ((!schema && path !== "confirm-email") || url.search) return new Response(null, { status: 404 });
   if (!origins.includes(request.headers.get("origin") ?? "")) {
     return new Response(null, { status: 403 });
   }
@@ -14,9 +15,17 @@ export async function POST(request: Request) {
     return new Response(null, { status: 415 });
   }
   if (Number(request.headers.get("content-length")) > 8192) return new Response(null, { status: 413 });
-  if (path === "request-password-reset" && !canRecover) return new Response(null, { status: 503 });
-  const parsed = schema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return new Response(null, { status: 400 });
+  if (!canSendMail && ["sign-up/email", "send-verification-email", "request-password-reset"].includes(path)) {
+    return new Response(null, { status: 503 });
+  }
+  const body: unknown = await request.json().catch(() => null);
+  if (path === "confirm-email") {
+    const input = confirmation.safeParse(body);
+    const valid = input.success && await confirmEmail(input.data.token);
+    return new Response(null, { status: valid ? 204 : 400, headers: { "Cache-Control": "no-store" } });
+  }
+  const parsed = schema?.safeParse(body);
+  if (!parsed?.success) return new Response(null, { status: 400 });
 
   // Forward only validated fields. Never send raw session tokens or internal errors to JavaScript.
   const headers = new Headers(request.headers);

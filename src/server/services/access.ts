@@ -10,7 +10,7 @@ const currentUser = cache(async () => {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return null;
   return db.user.findUnique({
-    where: { id: session.user.id, status: "ACTIVE" },
+    where: { id: session.user.id, status: "ACTIVE", emailVerified: true },
     select: { id: true, role: true, name: true },
   });
 });

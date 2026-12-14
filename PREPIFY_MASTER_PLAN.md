@@ -3,7 +3,7 @@
 **Project title:** Prepify: An Adaptive and Personalized Technical
 Placement Preparation Platform\
 **Document:** Master Product, Functional and Technical Requirements\
-**Version:** 1.0\
+**Version:** 1.1\
 **Status:** Approved product scope; implementation blueprint\
 **Primary reference:** *Prepify: An Adaptive and Personalized Technical
 Placement Preparation Platform* (uploaded project paper)\
@@ -248,6 +248,8 @@ link in the UI is not authorization.
 **Student requirements**
 
 -   Registration, login and logout.
+-   Verify email ownership after registration. Provide expiring, single-use
+    confirmation links and a rate-limited resend option.
 -   Secure password hashing and session management through the selected
     authentication solution.
 -   Password reset/account recovery.
@@ -265,6 +267,10 @@ link in the UI is not authorization.
 -   Validate all fields on the server.
 -   Never store plaintext passwords.
 -   Session and authentication secrets must remain server-side.
+-   Require a verified email and active account for student and admin
+    access, including existing sessions. Keep verification and recovery
+    available before sign-in. Capture development mail privately and
+    use SMTP for live delivery.
 
 ## 5.2 Student dashboard
 
@@ -1095,7 +1101,7 @@ verification unless this decision is later changed.
 
 ### 9.2 Core end-to-end acceptance workflows
 
-1.  Student registers, logs in and completes onboarding.
+1.  Student registers, confirms email ownership, logs in and completes onboarding.
 2.  Student selects a placement tier.
 3.  Student connects available coding profiles.
 4.  System imports and normalizes accessible coding activity.
@@ -1196,6 +1202,10 @@ before moving to the next. Phase prompts must refer to this document and
                           foundation, migrations, boundaries work
                           authentication and      
                           authorization           
+
+  2.1                     Email verification      Verification gates access,
+                                                  expired and reused links
+                                                  fail, resend is limited
 
   3                       Student profile,        Student can complete
                           onboarding and          onboarding and see real
@@ -1334,6 +1344,13 @@ of done.
 ------------------------------------------------------------------------
 
 ## 15. Change-control rule
+
+**Approved 2026-12-14 — Phase 2.1.** Complete email ownership checks
+after Phase 2 and before Phase 3. This changes registration, access
+permissions and acceptance checks in §§4, 5.1, 8.1, 9 and 11. Reuse
+the identity verification records and email verification flag. Test
+delivery locally, prevent access until confirmation and preserve role
+boundaries. The research model and scoring inputs remain unchanged.
 
 When a new feature or change is proposed:
 

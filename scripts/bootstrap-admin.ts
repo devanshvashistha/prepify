@@ -28,7 +28,7 @@ try {
       auditEvents: { create: { action: "ADMIN_BOOTSTRAPPED" } },
     } });
   }, { isolationLevel: "Serializable" });
-  console.log("Created the first administrator and recorded the audit event.");
+  console.log("Administrator created. Request a link at /resend-verification and verify before signing in.");
 } catch {
   console.error("Bootstrap failed. Check database access and ensure no admin or matching email exists.");
   process.exitCode = 1;

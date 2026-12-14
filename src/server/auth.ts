@@ -4,7 +4,8 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { after } from "next/server";
 import { db } from "./db";
 import { env } from "./env";
-import { deliverReset } from "./services/recovery";
+import { deliverReset } from "./services/mail";
+import { sendConfirmation } from "./services/email-verification";
 import { password } from "@/validation/auth";
 
 export const origins = [env.APP_URL];
@@ -18,8 +19,23 @@ export const auth = betterAuth({
   secret: env.BETTER_AUTH_SECRET,
   trustedOrigins: origins,
   database: prismaAdapter(db, { provider: "mysql", transaction: true }),
+  emailVerification: {
+    sendOnSignUp: true,
+    sendOnSignIn: false,
+    autoSignInAfterVerification: false,
+    async sendVerificationEmail({ user }) {
+      after(async () => {
+        try {
+          await sendConfirmation(user.id, user.email);
+        } catch {
+          console.error("Email verification delivery failed.");
+        }
+      });
+    },
+  },
   emailAndPassword: {
     enabled: true,
+    requireEmailVerification: true,
     minPasswordLength: password.minLength ?? undefined,
     maxPasswordLength: password.maxLength ?? undefined,
     autoSignIn: false,
@@ -40,7 +56,7 @@ export const auth = betterAuth({
   databaseHooks: {
     session: { create: { before: async (session) => {
       const user = await db.user.findUnique({
-        where: { id: session.userId }, select: { status: true },
+        where: { id: session.userId, emailVerified: true }, select: { status: true },
       });
       return user?.status === "ACTIVE" ? { data: session } : false;
     } } },
@@ -48,5 +64,8 @@ export const auth = betterAuth({
   advanced: {
     ipAddress: { ipAddressHeaders: env.TRUSTED_IP_HEADER ? [env.TRUSTED_IP_HEADER] : [] },
   },
-  rateLimit: { enabled: true, storage: "database", window: 60, max: 30 },
+  rateLimit: {
+    enabled: true, storage: "database", window: 60, max: 30,
+    customRules: { "/send-verification-email": { window: 60, max: 3 } },
+  },
 });
