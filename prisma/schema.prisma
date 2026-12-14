@@ -19,6 +19,7 @@ enum AccountStatus {
 
 model User {
   learning       StudyMark[]
+  attempts       Attempt[]
   id             String          @id
   name           String          @db.VarChar(100)
   email          String          @unique @db.VarChar(254)
@@ -200,6 +201,7 @@ model StudyTopic {
   published     Boolean            @default(false)
   updatedAt     DateTime           @updatedAt
   items         StudyItem[]
+  questions     Question[]
   prerequisites TopicRequirement[] @relation("Dependent")
   dependents    TopicRequirement[] @relation("Required")
 
@@ -262,4 +264,65 @@ model StudyMark {
   @@id([userId, itemId])
   @@index([itemId])
   @@index([userId, bookmarked])
+}
+
+model Question {
+  id          String     @id @default(cuid())
+  topicId     String
+  topic       StudyTopic @relation(fields: [topicId], references: [id], onDelete: Restrict)
+  prompt      String     @db.Text
+  choices     Json
+  correct     Int
+  explanation String     @db.Text
+  difficulty  Difficulty
+  published   Boolean    @default(false)
+  revision    Int        @default(1)
+
+  @@index([topicId, published, difficulty])
+}
+
+enum PaperKind {
+  QUIZ
+  MOCK
+}
+
+model Paper {
+  id           String    @id @default(cuid())
+  title        String    @db.VarChar(120)
+  kind         PaperKind
+  instructions String    @db.Text
+  minutes      Int?
+  allowUntimed Boolean   @default(false)
+  sections     Json
+  published    Boolean   @default(false)
+  revision     Int       @default(1)
+  attempts     Attempt[]
+
+  @@index([published, kind])
+}
+
+model Attempt {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  paperId       String
+  paper         Paper     @relation(fields: [paperId], references: [id], onDelete: Restrict)
+  paperRevision Int
+  title         String    @db.VarChar(120)
+  kind          PaperKind
+  instructions  String    @db.Text
+  questions     Json
+  answers       Json
+  total         Int
+  score         Int?
+  startedAt     DateTime
+  deadline      DateTime?
+  finishedAt    DateTime?
+  version       Int       @default(1)
+  // The unique constraint allows many finished attempts (NULL) and only one open attempt.
+  active        Boolean?  @default(true)
+
+  @@unique([userId, paperId, active])
+  @@index([userId, startedAt])
+  @@index([userId, active, deadline])
 }

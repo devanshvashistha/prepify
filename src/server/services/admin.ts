@@ -7,6 +7,8 @@ import { db } from "@/server/db";
 import { currentUser, requireRole } from "./access";
 import { writeCurriculum } from "./curriculum";
 import { curriculum } from "@/validation/learning";
+import { assessmentEdit } from "@/validation/assessment";
+import { writeAssessment } from "./papers";
 
 type Tx = Prisma.TransactionClient;
 const activeAdmin = { role: "ADMIN", status: "ACTIVE", emailVerified: true } as const;
@@ -110,7 +112,7 @@ export async function applyAdminChange(body: unknown) {
   const actor = await currentUser();
   if (!actor) return 401;
   if (actor.role !== "ADMIN") return 403;
-  const result = adminChange.or(curriculum).safeParse(body);
+  const result = adminChange.or(curriculum).or(assessmentEdit).safeParse(body);
   if (!result.success) return 400;
   const input = result.data;
   try {
@@ -121,6 +123,7 @@ export async function applyAdminChange(body: unknown) {
         return changeAccount(tx, actor.id, grants, input);
       }
       if (!grants.includes("CONTENT")) return 403;
+      if (input.action === "paper" || input.action === "question") return writeAssessment(tx, actor.id, input);
       if (input.action === "curriculum") return writeCurriculum(tx, actor.id, input);
       return changeSubject(tx, actor.id, input);
     }, { isolationLevel: "Serializable" });

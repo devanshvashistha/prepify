@@ -8,13 +8,19 @@ After sign-in, students without a completed profile go to `/onboarding`. Save yo
 
 The dashboard shows your saved details and goal. Use `/profile` to edit your details or `/goal` to change your target. Each distinct selection records a pending evaluation request. Scores, benchmarks, gap calculations and recommendations depend on later phases. Unavailable dimensions have no numeric value.
 
-When upgrading from Phase 2.1 through Phase 4, run `npm run db:deploy`, reapply `prisma/runtime-grants.sql` as database owner, run `npm run prisma:generate` and `npm run db:seed-learning`, then restart Next.js. The migrations include the three initial tiers and preserve access for existing administrators.
+When upgrading from Phase 2.1 through Phase 5, run `npm run db:deploy`, reapply `prisma/runtime-grants.sql` as database owner, run `npm run prisma:generate`, `npm run db:seed-learning` and `npm run db:seed-assessments` in order, then restart Next.js. The migrations include the three initial tiers and preserve access for existing administrators.
 
 ### Learning
 
 Open [Learn](http://localhost:3000/learn) for DSA, DBMS, Operating Systems and Computer Networks. The starter curriculum includes 45 short lessons with ungraded self-checks. The [library](http://localhost:3000/library) supports search, subject, topic, type, problem difficulty and private bookmarks. External resources may change or require a separate account.
 
 You can preview a topic before finishing its prerequisites. Completion requires the full prerequisite chain. Finish every published subtopic to complete a topic. In a links-only topic, finish all published links. The next suggestion follows the first eligible unfinished topic in course order. Manual checkmarks never verify solves or change competency.
+
+### Aptitude and assessments
+
+[Aptitude](http://localhost:3000/learn/aptitude) adds 24 topics across quantitative aptitude, logical reasoning and verbal ability. [Assessments](http://localhost:3000/assessments) includes a two-minute or untimed single-question quiz for each of the 69 topics and a 45-minute mixed mock with 30 questions drawn from the same bank. Repeated attempts can contain familiar questions.
+
+Answers save on selection. Wait for the saved count before leaving. Resume from the dashboard or [history](http://localhost:3000/assessments/history). Each student has one open attempt per assessment. A timer continues across reloads and breaks. The server rejects late answers and scores the last saved responses at expiry on the next request. Only finalized attempts show explanations. Scores count correct answers across all questions, while accuracy uses answered questions only. Elapsed time includes breaks. Revision links flag missed or skipped questions. Assessments do not update coding competency or manual learning progress.
 
 ## Administration
 
@@ -23,13 +29,15 @@ Use the one-time bootstrap instructions under Authentication, verify the address
 | Permission | Scope |
 | --- | --- |
 | Manage student accounts | Search and filter students, disable accounts and restore access |
-| Manage subjects and curriculum | Manage subjects, units, topic prerequisites, lessons and external links |
+| Manage subjects and curriculum | Manage subjects, units, topic prerequisites, lessons, external links, questions, quizzes and mocks |
 | Read audit history | Inspect changes, actors, targets, record IDs and UTC timestamps |
 | Manage administrators and permissions | Full access, including administrator status, promotion, demotion and delegation |
 
 In **Accounts**, choose **Manage access** on another verified, active account. Choose the administrator role and grant only the required permissions. Full access includes all other permissions. Delegated student managers cannot see or change administrator accounts. No administrator can change their own role, grants or status. Changes to access end the affected user's sessions. If a record has changed since the page loaded, refresh before retrying.
 
 In [Content](http://localhost:3000/admin/content), open a subject to manage its curriculum. Publish the unit, topic and at least one item to make it visible. Keep prerequisites published so dependent topics can be completed. Changing lesson content or a link starts a new revision and retains bookmarks. Archiving hides content and preserves history. The application database user has insert and read access to the audit log only.
+
+Use the [assessment bank](http://localhost:3000/admin/assessments) to publish three-choice questions and configure quizzes or mocks. Categories follow the curriculum. Select one topic for a quiz or combine topics for a timed mock. Each distribution row specifies a distinct topic, count and optional difficulty. Limits are 100 questions and 300 minutes. Publish enough matching questions before starting. New attempts sample without replacement and preserve the selected question revisions, choices and grading rules.
 
 ## Prerequisites
 
@@ -64,6 +72,7 @@ npm run db:deploy
 # Apply the runtime grants in the MySQL client here.
 npm run prisma:generate
 npm run db:seed-learning
+npm run db:seed-assessments
 npm run dev
 ```
 
@@ -90,6 +99,7 @@ Rate limits use MySQL. Without a trusted client IP, requests share a per-path li
 | `npm run dev` | Start the development server |
 | `npm run db:deploy` | Apply committed migrations with the CLI account |
 | `npm run db:seed-learning` | Install starter courses with the migration account. Existing course IDs are skipped. Resolve duplicate subject names before retrying. |
+| `npm run db:seed-assessments` | Install aptitude, questions, quizzes and a mock after the learning seed. Skips installation when the aptitude subject ID exists. |
 | `npm run admin:bootstrap` | Create the first administrator once |
 | `npm run lint` | Run ESLint with zero warnings allowed |
 | `npm run typecheck` | Generate route types and check strict TypeScript |

@@ -73,3 +73,15 @@ export async function auditHistory(query: unknown) {
   });
   return { rows: rows.slice(0, limit), more: rows.length > limit, page };
 }
+
+export async function questionBank() {
+  await requirePermission("CONTENT");
+  const [topics, questions, papers] = await Promise.all([
+    db.studyTopic.findMany({ where: { unit: { subject: { archived: false } } }, include: { unit: { include: { subject: true } } },
+      orderBy: [{ unit: { subject: { name: "asc" } } }, { unit: { position: "asc" } }, { position: "asc" }] }),
+    db.question.findMany({ orderBy: { prompt: "asc" } }),
+    db.paper.findMany({ orderBy: [{ kind: "desc" }, { title: "asc" }] }),
+  ]);
+  return { topics: topics.map(t => ({ id: t.id, label: [t.unit.subject.name, t.unit.title, t.title].join(" / "),
+    live: t.published && t.unit.published })), questions, papers };
+}

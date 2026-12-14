@@ -17,3 +17,6 @@ GRANT INSERT, UPDATE ON prepify.StudyTopic TO 'prepify'@'127.0.0.1';
 GRANT INSERT, DELETE ON prepify.TopicRequirement TO 'prepify'@'127.0.0.1';
 GRANT INSERT, UPDATE ON prepify.StudyItem TO 'prepify'@'127.0.0.1';
 GRANT INSERT, UPDATE ON prepify.StudyMark TO 'prepify'@'127.0.0.1';
+GRANT INSERT, UPDATE ON prepify.Question TO 'prepify'@'127.0.0.1';
+GRANT INSERT, UPDATE ON prepify.Paper TO 'prepify'@'127.0.0.1';
+GRANT INSERT, UPDATE (answers, version, active, finishedAt, score) ON prepify.Attempt TO 'prepify'@'127.0.0.1';

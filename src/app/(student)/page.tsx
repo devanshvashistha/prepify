@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { ArrowUpRight, BadgeCheck, ChartNoAxesColumn, GraduationCap, Pencil, Target } from "lucide-react";
 import { getStudent } from "@/server/services/student";
 import { StudyOverview } from "@/components/learning/overview";
+import { AttemptHistory } from "@/components/assessments/history";
 
 const dimensions = [
   "Data Structures and Algorithms",
@@ -47,6 +48,7 @@ export default async function Home() {
         </svg>
       </section>
       <StudyOverview compact />
+      <AttemptHistory compact />
       <div className="grid gap-6 xl:grid-cols-2">
         <section className="min-w-0 rounded-2xl border bg-card p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">

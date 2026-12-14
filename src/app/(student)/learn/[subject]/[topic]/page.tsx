@@ -14,6 +14,7 @@ export default async function TopicPage({ params }: PageProps<"/learn/[subject]/
     <div className="mx-auto max-w-3xl space-y-5 wrap-anywhere">
       <Link className="text-sm font-semibold text-primary hover:underline" href={base}>← {course.name}</Link>
       <h1>{topic.title}</h1>
+      <Link href={"/assessments?topic=" + topic.id} className="block text-sm font-semibold text-primary">Find topic quizzes →</Link>
       <p className="text-sm text-muted-foreground">{topic.count} of {topic.total} {topic.total === 1 ? "task" : "tasks"} complete · Manual progress only</p>
       {!!topic.requires.length && (
         <section className="rounded-xl bg-accent p-4 text-sm text-accent-foreground">
