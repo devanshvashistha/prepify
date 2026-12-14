@@ -1,0 +1,43 @@
+# Dependencies and local package caches
+node_modules/
+.npm/
+.pnpm-store/
+
+# Next.js, builds and test output
+.next/
+out/
+build/
+dist/
+coverage/
+.vercel/
+next-env.d.ts
+*.tsbuildinfo
+*.log
+
+# Only the root placeholder template belongs in Git
+.env*
+!/.env.example
+*.pem
+*.key
+
+# Local uploads, private files and database backups
+uploads/
+/resumes/
+/private/
+/storage/
+private-storage/
+private-uploads/
+/.storage/
+/backups/
+/dumps/
+*.dump
+*.sql.gz
+
+# Editors and OS metadata
+.idea/
+.vscode/
+*.code-workspace
+*.swp
+.DS_Store
+Thumbs.db
+Desktop.ini
