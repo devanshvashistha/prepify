@@ -1345,6 +1345,23 @@ of done.
 
 ## 15. Change-control rule
 
+**Approved 2026-12-15 — Pre-release additions.** Extend §8.4 with a
+persisted light/dark choice across student, admin and authentication
+screens. Expand the assessment bank and topic quizzes across all five
+subjects (§9.2) and add external DSA practice to each topic. Newly
+published problems can refresh roadmap tasks under existing rules.
+Verify repeatable installation, preserve edited papers
+and earlier attempts, and keep quiz results separate from coding scores.
+These additions precede Phase 14 and require no permission or schema changes.
+
+**Approved 2026-12-15 — Team email verification (§5.1).** Allow a clone
+to open registration, resend and recovery on a trusted HTTPS Prepify
+installation sharing its staging database. Only the host needs mail
+credentials. Opening the emailed link in a visible browser completes
+the one-time confirmation via POST. Verify expiry, replay rejection and
+login gating. Keep private development capture opt-in and retain the
+same access checks, data model and research inputs. Deployment is pending.
+
 **Approved 2026-12-14 — Phase 2.1.** Complete email ownership checks
 after Phase 2 and before Phase 3. This changes registration, access
 permissions and acceptance checks in §§4, 5.1, 8.1, 9 and 11. Reuse

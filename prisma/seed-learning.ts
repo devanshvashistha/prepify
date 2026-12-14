@@ -1,6 +1,6 @@
 import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
 import { databaseAdapter } from "../src/server/database-adapter";
-import { courses, problems } from "./curriculum";
+import { courses, extraProblems, problems } from "./curriculum";
 
 const connection = process.env.MIGRATION_DATABASE_URL;
 if (!connection) throw new Error("Set MIGRATION_DATABASE_URL in .env.migrate");
@@ -48,6 +48,21 @@ try {
       await tx.auditEvent.create({ data: {
         action: "CURRICULUM_INSTALLED", subjectId: id, details: `Starter curriculum v1 · ${items.length} study items`,
       } });
+    }
+    const existing = await tx.studyItem.findMany({
+      where: { topic: { unit: { subjectId: "dsa" } } }, select: { url: true },
+    });
+    const known = new Set(existing.map(item => item.url?.replace(/\/$/, "")));
+    const practice = Object.entries(extraProblems).flatMap(([key, rows]) =>
+      rows.map(([slug, difficulty], i) => ({
+        id: "lc-" + slug, topicId: "dsa-" + key, kind: "PROBLEM" as const,
+        title: slug === "3sum" ? "3Sum" : slug.replaceAll("-", " ").replace(/\b[a-z]/g, c => c.toUpperCase()),
+        url: "https://leetcode.com/problems/" + slug + "/", position: i + 3, published: true, difficulty,
+      }))).filter(item => !known.has(item.url.slice(0, -1)));
+    if (practice.length) {
+      const { count } = await tx.studyItem.createMany({ data: practice, skipDuplicates: true });
+      if (count) await tx.auditEvent.create({ data: { action: "PRACTICE_EXPANDED", subjectId: "dsa",
+        details: `Added ${count} external coding problems` } });
     }
   }, { timeout: 30000 });
   console.log("Starter curriculum installed. Existing courses were preserved.");

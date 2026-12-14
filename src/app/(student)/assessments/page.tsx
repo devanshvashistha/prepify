@@ -49,7 +49,7 @@ export default async function Assessments({ searchParams }: PageProps<"/assessme
     <div className="flex flex-wrap items-center gap-2">
       <h2 className="mr-auto text-lg font-semibold">Topic quizzes</h2>
       <Link className="rounded-lg border bg-card p-2 text-sm" href="/assessments">All</Link>
-      {subjects.map(s => <Link key={s} className={"rounded-lg border p-2 text-sm " + (subject === s ? "bg-primary text-white" : "bg-card")}
+      {subjects.map(s => <Link key={s} className={"rounded-lg border p-2 text-sm " + (subject === s ? "bg-primary text-primary-foreground" : "bg-card")}
         href={"/assessments?subject=" + encodeURIComponent(s)}>{s}</Link>)}
     </div>
     {!visible.length && <p>No published quizzes here yet.</p>}

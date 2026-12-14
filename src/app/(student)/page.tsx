@@ -31,7 +31,7 @@ export default async function Home() {
           <p className="mt-2 wrap-anywhere text-sm leading-6 text-white/85">
             {profile.tier.active ? profile.tier.description : "This goal is no longer available. Choose another goal."}
           </p>
-          <Link href="/goal" className="mt-5 inline-flex items-center gap-2 rounded-md bg-white px-4 py-2.5 text-sm font-semibold text-primary hover:bg-accent">
+          <Link href="/goal" className="mt-5 inline-flex items-center gap-2 rounded-md bg-card px-4 py-2.5 text-sm font-semibold text-primary hover:bg-accent">
             Change goal <ArrowUpRight size={16} />
           </Link>
         </div>

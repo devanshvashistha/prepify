@@ -51,10 +51,10 @@ function plan<T extends { topicId: string; difficulty: string }>(paper: Paper, q
   }));
 }
 
-export async function catalog() {
+export async function catalog(topicId?: string) {
   const [papers, topics] = await Promise.all([
-    db.paper.findMany({ where: { published: true }, orderBy: { title: "asc" } }),
-    db.studyTopic.findMany({ where: visible, include: {
+    db.paper.findMany({ where: { published: true, kind: topicId ? "QUIZ" : undefined }, orderBy: { title: "asc" } }),
+    db.studyTopic.findMany({ where: { ...visible, id: topicId }, include: {
       ...category, questions: { where: { published: true }, select: { difficulty: true, topicId: true } },
     } }),
   ]);

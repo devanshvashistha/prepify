@@ -6,6 +6,7 @@ import { Activity, Bell, ChartNoAxesColumn, BookOpen, ClipboardList, FileText, M
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { SignOut } from "@/components/sign-out";
+import { ThemeToggle } from "@/components/theme";
 
 function Navigation({ close }: { close?: () => void }) {
   const path = usePathname();
@@ -68,7 +69,8 @@ export function StudentShell({ children }: { children: ReactNode }) {
           <Button variant="ghost" size="icon" aria-expanded={expanded} aria-label="Toggle sidebar"
             className="hidden md:inline-flex" onClick={() => setExpanded(!expanded)}><PanelLeft /></Button>
           <span className="h-5 border-l" />
-          <span className="text-sm font-medium">Student workspace</span>
+          <span className="truncate text-sm font-medium">Student workspace</span>
+          <ThemeToggle />
           <SignOut />
         </header>
         <main id="content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:p-8 lg:p-10">{children}</main>

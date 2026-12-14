@@ -24,6 +24,24 @@ type Course = {
   readings: Record<string, [string, string]>;
 };
 
+// Additional LeetCode practice by topic. Use the problem slug as a stable key.
+export const extraProblems: Record<string, [string, Difficulty][]> = {
+  arrays: [["running-sum-of-1d-array", "EASY"], ["maximum-subarray", "MEDIUM"], ["rotate-array", "MEDIUM"], ["group-anagrams", "MEDIUM"]],
+  search: [["search-insert-position", "EASY"], ["merge-sorted-array", "EASY"], ["search-in-rotated-sorted-array", "MEDIUM"], ["sort-colors", "MEDIUM"]],
+  hash: [["contains-duplicate", "EASY"], ["isomorphic-strings", "EASY"], ["longest-consecutive-sequence", "MEDIUM"], ["subarray-sum-equals-k", "MEDIUM"]],
+  pointers: [["valid-palindrome", "EASY"], ["move-zeroes", "EASY"], ["container-with-most-water", "MEDIUM"], ["3sum", "MEDIUM"]],
+  window: [["maximum-average-subarray-i", "EASY"], ["minimum-size-subarray-sum", "MEDIUM"], ["permutation-in-string", "MEDIUM"], ["minimum-window-substring", "HARD"]],
+  linked: [["linked-list-cycle", "EASY"], ["middle-of-the-linked-list", "EASY"], ["merge-two-sorted-lists", "EASY"], ["reorder-list", "MEDIUM"]],
+  stack: [["implement-queue-using-stacks", "EASY"], ["min-stack", "MEDIUM"], ["daily-temperatures", "MEDIUM"], ["evaluate-reverse-polish-notation", "MEDIUM"]],
+  trees: [["invert-binary-tree", "EASY"], ["same-tree", "EASY"], ["binary-tree-level-order-traversal", "MEDIUM"], ["validate-binary-search-tree", "MEDIUM"]],
+  heap: [["last-stone-weight", "EASY"], ["top-k-frequent-elements", "MEDIUM"], ["k-closest-points-to-origin", "MEDIUM"], ["find-median-from-data-stream", "HARD"]],
+  graphs: [["flood-fill", "EASY"], ["clone-graph", "MEDIUM"], ["course-schedule", "MEDIUM"], ["rotting-oranges", "MEDIUM"]],
+  greedy: [["assign-cookies", "EASY"], ["lemonade-change", "EASY"], ["non-overlapping-intervals", "MEDIUM"], ["gas-station", "MEDIUM"]],
+  backtrack: [["permutations", "MEDIUM"], ["combination-sum", "MEDIUM"], ["word-search", "MEDIUM"], ["n-queens", "HARD"]],
+  dp: [["min-cost-climbing-stairs", "EASY"], ["house-robber", "MEDIUM"], ["coin-change", "MEDIUM"], ["longest-increasing-subsequence", "MEDIUM"]],
+  advanced: [["product-of-array-except-self", "MEDIUM"], ["range-sum-query-mutable", "MEDIUM"], ["largest-rectangle-in-histogram", "HARD"], ["sliding-window-maximum", "HARD"]],
+};
+
 export const courses: Course[] = [
   {
     id: "dsa", name: "Data Structures and Algorithms",

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Toaster } from "sonner";
+import { ThemeToasts } from "@/components/theme";
 import "@fontsource-variable/inter/index.css";
 import "./globals.css";
 
@@ -10,10 +10,20 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `
+          let dark = matchMedia('(prefers-color-scheme: dark)').matches;
+          try {
+            const saved = localStorage.getItem('prepify-theme');
+            if (saved) dark = saved === 'dark';
+          } catch {}
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        ` }} />
+      </head>
       <body>
         {children}
-        <Toaster position="bottom-right" closeButton />
+        <ThemeToasts />
       </body>
     </html>
   );

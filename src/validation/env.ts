@@ -27,6 +27,9 @@ const schema = z.object({
   MYSQL_PUBLIC_KEY_PATH: z.string().trim().min(1).optional(),
   SMTP_URL: z.url({ protocol: /^smtps$/ }).optional(),
   SMTP_FROM: z.email().optional(),
+  DEV_MAIL_CAPTURE: z.enum(["true", "false"]).optional(),
+  TEAM_AUTH_ORIGIN: z.url({ protocol: /^https$/ }).refine(value =>
+    new URL(value).origin === value, "Expected a bare HTTPS origin").optional(),
   TRUSTED_IP_HEADER: z.enum(["x-real-ip", "cf-connecting-ip"]).optional(),
   BETTER_AUTH_SECRET: z.string().trim().min(32, "Use at least 32 random characters"),
   APP_URL: z.url({ protocol: /^https?$/ }).refine((value) =>
@@ -34,6 +37,12 @@ const schema = z.object({
 }).refine((data) => !!data.SMTP_URL === !!data.SMTP_FROM, {
   message: "Configure SMTP_URL and SMTP_FROM together", path: ["SMTP_URL"],
 }).superRefine((data, ctx) => {
+  if (data.TEAM_AUTH_ORIGIN && (data.TEAM_AUTH_ORIGIN === data.APP_URL || data.SMTP_URL || data.DEV_MAIL_CAPTURE === "true")) {
+    ctx.addIssue({ code: "custom", path: ["TEAM_AUTH_ORIGIN"], message: "Use only on a separate clone without local mail delivery" });
+  }
+  if (data.SMTP_URL && data.DEV_MAIL_CAPTURE === "true") {
+    ctx.addIssue({ code: "custom", path: ["DEV_MAIL_CAPTURE"], message: "Choose SMTP or development capture" });
+  }
   for (const platform of ["LEETCODE", "CODECHEF", "HACKERRANK", "GEEKSFORGEEKS"] as const) {
     if (data[`${platform}_FEED_TOKEN`] && !data[`${platform}_FEED_URL`]) {
       ctx.addIssue({ code: "custom", path: [platform + "_FEED_URL"], message: "Configure an authorized feed URL before adding a token" });

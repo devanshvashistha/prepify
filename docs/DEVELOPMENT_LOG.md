@@ -166,3 +166,12 @@ Start-Process "$bin\mysqld.exe" -WindowStyle Hidden -ArgumentList '--no-defaults
 - **Results** — Build, lint, typecheck, schema, domain checks and isolated workflows passed. Resolved simultaneous weekly insert deadlock. Five retests allocated each job once. Dashboard 100-client errors went from 15/100 to 0/300. Final p95 was 2.377 s at 50 and 4.566 s at 100. Temporary schemas and fixtures removed.
 - **Limitations** — Release held. See QA.md for capacity, compatibility, retention and external operations checks. Local build included the independent SMTP validator edit. That edit and the OpenCode handoff stay outside this commit. No deployment.
 - **Git checkpoint** — `fix: integrate student dashboard and stabilize weekly scheduling with phase 13 QA`.
+
+## Pre-release additions · 15 December 2026
+
+- **Scope** — Theme tokens, shared theme controls, auth and workspace layouts, team redirects and mail configuration, one-click confirmation, lesson quiz controls, curriculum and assessment seeds. Updated §15, README and the placeholder environment file.
+- **Decisions** — Use the device preference until a browser choice is saved. Keep mail credentials on one HTTPS staging host with a shared staging database. Require explicit opt-in for local test mail capture. Keep the existing single-use expiry, login checks and competency rules.
+- **Checks** — Ran both seeds on fresh and upgraded disposable schemas and on local Prepify. Confirmed 69 five-question quizzes, 345 questions and 70 external problems. Repeat seeding left counts and audit history unchanged. An existing saved answer and a customized quiz survived. Five distinct questions scored 5/5, explanations stayed hidden before submission and the mock retained 30 questions.
+- **Verification** — Browser tested theme persistence, the lesson quiz and one-click confirmation through a loopback TLS mail sink. Expired and replayed tokens failed. Unverified login was denied and confirmed login succeeded. Validated redirect destinations and rejected malformed team origins. An initial seed syntax error was corrected. Final build, typecheck, lint, operations, roadmap and competency checks passed.
+- **Limitations** — No live deployment, external email delivery or remote link availability test. The earlier QA report describes the Phase 13 baseline. The capacity and release checks remain open.
+- **Git checkpoint** — `feat: add dark mode, hosted email verification setup and expanded topic practice`.

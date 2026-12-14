@@ -2,19 +2,22 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { learning, lessonNotes } from "@/server/services/learning";
 import { Resource } from "@/components/learning/resource";
+import { catalog } from "@/server/services/papers";
+import { Start } from "@/components/assessments/runner";
+import { activeQuizzes } from "@/server/services/attempts";
 
 export default async function TopicPage({ params }: PageProps<"/learn/[subject]/[topic]">) {
   const paramsValue = await params;
   const [course] = await learning(paramsValue.subject);
   const topic = course?.topics.find(t => t.id === paramsValue.topic);
   if (!course || !topic) notFound();
-  const notes = await lessonNotes(course.id, topic.id);
+  const [notes, quizzes] = await Promise.all([lessonNotes(course.id, topic.id), catalog(topic.id)]);
+  const running = await activeQuizzes(quizzes.map(q => q.id));
   const base = "/learn/" + course.id;
   return (
     <div className="mx-auto max-w-3xl space-y-5 wrap-anywhere">
       <Link className="text-sm font-semibold text-primary hover:underline" href={base}>← {course.name}</Link>
       <h1>{topic.title}</h1>
-      <Link href={"/assessments?topic=" + topic.id} className="block text-sm font-semibold text-primary">Find topic quizzes →</Link>
       <p className="text-sm text-muted-foreground">{topic.count} of {topic.total} {topic.total === 1 ? "task" : "tasks"} complete · Manual progress only</p>
       {!!topic.requires.length && (
         <section className="rounded-xl bg-accent p-4 text-sm text-accent-foreground">
@@ -26,6 +29,18 @@ export default async function TopicPage({ params }: PageProps<"/learn/[subject]/
           })}
         </section>
       )}
+      {quizzes.map(quiz => {
+        const active = running.find(row => row.paperId === quiz.id);
+        const total = active?.total ?? quiz.total;
+        return <section key={quiz.id} className="space-y-3 rounded-2xl border bg-card p-5">
+          <h2 className="font-semibold">Topic quiz · {quiz.title}</h2>
+          <p className="text-sm text-muted-foreground">{total} {total === 1 ? "question" : "questions"} · Review explanations after submission</p>
+          {active ? <Link className="block font-semibold text-primary" href={"/assessments/" + active.id}>Resume attempt →</Link>
+            : quiz.available ? <Start paperId={quiz.id} revision={quiz.revision} minutes={quiz.minutes} allowUntimed={quiz.allowUntimed} />
+              : <p className="text-sm">Too few published questions for this quiz.</p>}
+          <Link href={"/assessments?topic=" + topic.id} className="block text-sm font-semibold text-primary">View quiz details →</Link>
+        </section>;
+      })}
       {topic.items.map(item => {
         const lesson = notes.find(n => n.id === item.id);
         return (

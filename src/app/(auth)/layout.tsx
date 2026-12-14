@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { GraduationCap } from "lucide-react";
+import { ThemeToggle } from "@/components/theme";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
@@ -8,6 +9,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       <div className="relative flex flex-col overflow-hidden bg-[#083d3b] p-6 text-white lg:p-14">
         <div className="flex items-center gap-3 text-2xl font-bold tracking-tight">
           <GraduationCap className="size-9 rounded-lg bg-[#acf1d4] p-1 text-[#083d3b]" /> Prepify
+          <ThemeToggle />
         </div>
         <div className="my-auto hidden lg:block">
           <svg viewBox="0 0 420 300" aria-hidden className="mx-auto mb-8 w-full max-w-md">

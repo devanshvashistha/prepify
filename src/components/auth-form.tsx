@@ -39,6 +39,9 @@ export function AuthForm({ mode }: { mode: Mode }) {
     const response = await fetch("/api/auth/" + path, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
     }).catch(() => null);
+    if (response?.status === 503 && ["register", "resend", "forgot-password"].includes(mode)) {
+      return setError("Email delivery is unavailable. Ask your Prepify administrator to check the mail configuration.");
+    }
     if (!response || response.status >= 500) return setError("This service is unavailable. Please try again later.");
     if (response.status === 429) return setError("Too many attempts. Please wait a minute and retry.");
     if (!response.ok) {
@@ -49,7 +52,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
     }
     if (mode === "login") return window.location.replace("/");
     if (mode === "register" || mode === "resend") {
-      return setMessage("If your account needs verification, check your inbox. Open the latest link within 30 minutes and confirm your email before signing in.");
+      return setMessage("If your account needs verification, open the latest link in your inbox within 30 minutes. It verifies your email automatically.");
     }
     if (mode === "forgot-password") return setMessage("If an account exists, check your inbox for a link. It expires in 15 minutes.");
     window.history.replaceState(null, "", "/reset-password");

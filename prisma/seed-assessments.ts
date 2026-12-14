@@ -1,18 +1,53 @@
-import { PrismaClient } from "../src/generated/prisma/client";
+import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
 import { databaseAdapter } from "../src/server/database-adapter";
 import { assessmentEdit } from "../src/validation/assessment";
 import { aptitude, core } from "./question-bank";
+import { practice } from "./topic-practice";
 
 const url = process.env.MIGRATION_DATABASE_URL;
 if (!url) throw Error("Missing MIGRATION_DATABASE_URL");
 const db = new PrismaClient({ adapter: databaseAdapter(url, process.env.MYSQL_PUBLIC_KEY_PATH) });
 const subjectId = "aptitude";
 
+async function expandPractice(tx: Prisma.TransactionClient) {
+  const ids = [...core.map(row => row[0]), ...aptitude.flatMap(([, rows]) => rows.map(row => "apt-" + row[0]))];
+  const additions = ids.flatMap((topicId, index) => {
+    const rows = practice[topicId];
+    if (rows?.length !== 4 || new Set(rows.map(row => row[0])).size !== 4) throw Error("Check practice for " + topicId);
+    return rows.map(([prompt, right, a, b, explanation], i) => {
+      const correct = (index + 2 * i + Math.floor(index / 3)) % 3;
+      const choices = [a, b];
+      choices.splice(correct, 0, right);
+      const difficulty = i < 2 ? "EASY" as const : "MEDIUM" as const;
+      const data = { topicId, prompt, choices, correct, explanation, published: true, difficulty };
+      assessmentEdit.parse({ action: "question", ...data });
+      return { id: "practice-" + topicId + "-" + (i + 1), ...data };
+    });
+  });
+  const { count } = await tx.question.createMany({ data: additions, skipDuplicates: true });
+  const pools = await tx.question.groupBy({ by: ["topicId"], where: { published: true }, _count: true });
+  const ready = new Set(pools.filter(p => p._count >= 5).map(p => p.topicId));
+  let upgraded = 0;
+  for (const topicId of ids) {
+    if (!ready.has(topicId)) continue;
+    // Only the original unedited starter quiz is eligible. Attempts hold their own snapshots.
+    const result = await tx.paper.updateMany({
+      where: { id: "quiz-" + topicId, kind: "QUIZ", revision: 1, published: true, minutes: 2, allowUntimed: true },
+      data: { revision: { increment: 1 }, minutes: 10,
+        instructions: "Choose one answer per question. Review your answers and explanations after submission.",
+        sections: [{ topicId, count: 5, difficulty: null }] },
+    });
+    upgraded += result.count;
+  }
+  const details = `Topic practice v2 · ${count} questions added, ${upgraded} quizzes expanded`;
+  if (count || upgraded) await tx.auditEvent.create({ data: { action: "PRACTICE_EXPANDED", details } });
+  console.log(details);
+}
+
 try {
   await db.$transaction(async tx => {
     if (await tx.subject.findUnique({ where: { id: subjectId } })) {
-      console.log("Aptitude already installed. Existing bank and papers preserved.");
-      return;
+      return expandPractice(tx);
     }
     const topics = await tx.studyTopic.findMany({ where: { id: { in: core.map(row => row[0]) } } });
     if (topics.length !== core.length) throw Error("Run db:seed-learning before db:seed-assessments");
@@ -56,7 +91,7 @@ try {
       minutes: 45, sections: distribution, published: true } });
     await tx.auditEvent.create({ data: { action: "CURRICULUM_INSTALLED", subjectId,
       details: "Aptitude and assessment starter bank v1 · 69 questions and quizzes, one mixed mock" } });
-    console.log("Installed aptitude, 69 questions, 69 quizzes and one 30-question mock.");
+    await expandPractice(tx);
   }, { timeout: 30000 });
 } finally {
   await db.$disconnect();

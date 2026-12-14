@@ -19,7 +19,7 @@ export function SignOut() {
     }
   }
   return (
-    <Button className="ml-auto" variant="ghost" onClick={logout} disabled={pending} aria-label="Sign out">
+    <Button className="px-2" variant="ghost" onClick={logout} disabled={pending} aria-label="Sign out">
       <LogOut aria-hidden /><span className="hidden sm:inline">Sign out</span>
     </Button>
   );

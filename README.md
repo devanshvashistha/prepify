@@ -2,6 +2,8 @@
 
 Prepify requires a verified email and an active account. Students use `/` and administrators use `/admin`. The database probe at `/api/health` remains public.
 
+Use the moon or sun in the header to change appearance. Prepify starts with the device preference and saves a manual choice in this browser. For shared email delivery see [Team email setup](#team-email-setup).
+
 ## Student workspace
 
 After sign-in, students without a completed profile go to `/onboarding`. Save your name, institution, branch or discipline, optional degree and graduation year. The next visit resumes at goal selection. Choose Service-based SDE, Product-based SDE or Core/Analyst to finish setup.
@@ -46,7 +48,9 @@ You can preview a topic before finishing its prerequisites. Completion requires 
 
 ### Aptitude and assessments
 
-[Aptitude](http://localhost:3000/learn/aptitude) adds 24 topics across quantitative aptitude, logical reasoning and verbal ability. [Assessments](http://localhost:3000/assessments) includes a two-minute or untimed single-question quiz for each of the 69 topics and a 45-minute mixed mock with 30 questions drawn from the same bank. Repeated attempts can contain familiar questions.
+[Aptitude](http://localhost:3000/learn/aptitude) adds 24 topics across quantitative aptitude, logical reasoning and verbal ability. Each of 69 starter topics offers a five-question quiz, timed at ten minutes or untimed. Launch or resume from Learn or [Assessments](http://localhost:3000/assessments). The 45-minute mixed mock draws 30 questions. Repeated attempts can contain familiar questions.
+
+To upgrade an existing Phase 13 installation, run `npm run db:seed-learning` and then `npm run db:seed-assessments` once as the database owner. The starter set now includes 345 questions and 70 external DSA problems. Stable IDs preserve edited content. Only untouched starter quizzes with enough published questions expand. Open attempts retain their original question set and timer. New problems may refresh roadmap tasks.
 
 Answers save on selection. Wait for the saved count before leaving. Resume from the dashboard or [history](http://localhost:3000/assessments/history). Each student has one open attempt per assessment. A timer continues across reloads and breaks. The server rejects late answers and scores the last saved responses at expiry on the next request. Only finalized attempts show explanations. Scores count correct answers across all questions, while accuracy uses answered questions only. Elapsed time includes breaks. Revision links flag missed or skipped questions. Assessments do not update coding competency or manual learning progress.
 
@@ -123,13 +127,20 @@ Next.js validates configuration before development, type generation, builds and 
 
 ## Authentication
 
-Use [registration](http://localhost:3000/register) to create a student with a name, email and password of 12–128 characters. Open the latest verification link, select **Confirm email address**, then [sign in](http://localhost:3000/login). Each link works once within 30 minutes. Opening the page alone leaves the link valid.
+Use [registration](http://localhost:3000/register) to create a student with a name, email and password of 12–128 characters. Opening the latest email link in a visible browser with JavaScript confirms the address automatically. Only open links for accounts you created. Each link works once within 30 minutes. Then [sign in](http://localhost:3000/login).
 
 For an existing unverified account, a new administrator or an expired link, [request a new verification email](http://localhost:3000/resend-verification). A new link replaces the previous one. Resends are limited to three requests per minute per client IP or shared bucket. Better Auth manages password hashing and seven-day database sessions. Protected pages check current verification, role and status. Confirmation clears earlier sessions and requires a fresh sign-in.
 
 To provision the first administrator, supply `ADMIN_NAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` through a trusted terminal session or secret manager. Run `npm run admin:bootstrap`, then clear these variables. Use a new email you control. The command creates one account and an audit entry in a transaction. It refuses existing users and a second administrator. There are no default credentials.
 
-For verification and [password recovery](http://localhost:3000/forgot-password), set `SMTP_URL` to an authenticated `smtps://` URL and `SMTP_FROM` to the sender address. When both are omitted, development captures messages in ignored `private/mail/`. Open the newest matching text file and copy the entire link, including the fragment after `#`, into your browser. Treat these files as credentials and remove them after testing. In production, registration, resend and recovery requests return HTTP 503 if mail is unconfigured. Delivery runs after the response. Check server logs for delivery errors. Reset links expire after 15 minutes. A password reset revokes prior sessions and does not bypass verification.
+### Team email setup
+
+1. Deploy one Prepify instance with HTTPS and a dedicated staging MySQL database. Use the normal installation steps and apply migrations, grants and seeds centrally. On the host set `APP_URL` to its actual HTTPS origin without a trailing slash, `SMTP_URL` to an authenticated `smtps://` URL and `SMTP_FROM` to the approved sender. Keep `TEAM_AUTH_ORIGIN` and `DEV_MAIL_CAPTURE` unset there. Use a stable host secret and keep all credentials outside Git.
+2. Teammates who only need the app can use the hosted URL directly. For trusted developers running a clone, configure a separate restricted runtime login for the **same staging database**, a fresh local `BETTER_AUTH_SECRET`, `APP_URL=http://localhost:3000` and `TEAM_AUTH_ORIGIN=https://your-staging-host.example` with your real hostname. Omit SMTP and capture settings locally. Set these before starting dev or building, then restart or rebuild if changed. Do not distribute migration credentials or connect development clones to production data.
+3. Open Register on the clone. Registration, resend and password recovery forms open on the trusted host. Confirm the hostname before entering credentials. The host sends mail and handles the link even when the clone is offline. After verification, return to the clone and sign in locally. Each origin has its own session. Separate local databases cannot see the hosted verification flag.
+4. Test delivery to a controlled mailbox. Open the link on another device, check sign-in, then confirm replay fails. Keep link tracking off so links retain the fragment after `#`. A mail scanner running JavaScript in a visible browser may consume a one-click link. Request a fresh link if necessary.
+
+For standalone delivery, configure SMTP on the instance where users register. Links to localhost only work on that computer. For offline tests only, set `DEV_MAIL_CAPTURE=true` in development instead of SMTP and the team origin. Captured messages in ignored `private/mail/` contain sensitive links. Remove them after testing. Without delivery configured, mail-dependent API requests return HTTP 503. Delivery runs after the response. Check server logs for failures. Reset links expire after 15 minutes. Reset revokes earlier sessions and preserves the verification requirement.
 
 Rate limits use MySQL. Without a trusted client IP, requests share a per-path limit. For production, configure `TRUSTED_IP_HEADER` only behind a proxy that overwrites it and blocks direct origin access. Never expose the development server publicly.
 
@@ -139,8 +150,8 @@ Rate limits use MySQL. Without a trusted client IP, requests share a per-path li
 | --- | --- |
 | `npm run dev` | Start the development server |
 | `npm run db:deploy` | Apply committed migrations with the CLI account |
-| `npm run db:seed-learning` | Install starter courses with the migration account. Existing course IDs are skipped. Resolve duplicate subject names before retrying. |
-| `npm run db:seed-assessments` | Install aptitude, questions, quizzes and a mock after the learning seed. Skips installation when the aptitude subject ID exists. |
+| `npm run db:seed-learning` | Install missing courses and add new DSA problem links without overwriting edits. |
+| `npm run db:seed-assessments` | Install aptitude and the assessment bank after the learning seed, then expand eligible starter quizzes. |
 | `npm run db:seed-interviews` | Install missing starter interview questions. Existing revisions and publication choices are preserved. |
 | `npm run check:coding` | Exercise synthetic adapter and feed checks without network or database access. |
 | `npm run admin:bootstrap` | Create the first administrator once |

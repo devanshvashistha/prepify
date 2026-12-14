@@ -27,9 +27,9 @@ export async function sendConfirmation(id: string, email: string) {
 
   const link = `${env.APP_URL}/verify-email#${token}`;
   await sendMail(email, "Verify your Prepify email", [
-    "Confirm your email address for Prepify within 30 minutes.",
+    "Open this link within 30 minutes to verify your Prepify email automatically.",
     link,
-    "Only confirm if you created this account. Otherwise, ignore this message.",
+    "Only open it if you created this account. Otherwise, ignore this message.",
   ].join("\n\n"));
 }
 

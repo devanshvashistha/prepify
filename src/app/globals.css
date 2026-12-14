@@ -17,6 +17,25 @@
   --radius: 0.75rem;
 }
 
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0b131c;
+  --foreground: #ecf3f8;
+  --card: #131f2c;
+  --primary: #63dfc4;
+  --primary-foreground: #052f2a;
+  --muted: #203143;
+  --muted-foreground: #afc1d2;
+  --accent: #153d3b;
+  --accent-foreground: #95f2dd;
+  --destructive: #ff92a2;
+  --border: #314458;
+  --ring: #70e7cd;
+}
+
+:root[data-theme="dark"] .light-icon,
+:root:not([data-theme="dark"]) .dark-icon { display: none; }
+
 @theme inline {
   --font-sans: "Inter Variable", system-ui, sans-serif;
   --color-background: var(--background);

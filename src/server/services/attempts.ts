@@ -36,6 +36,15 @@ export const history = cache(async (limit?: number) => {
   });
 });
 
+export async function activeQuizzes(paperIds: string[]) {
+  const userId = await learnerId();
+  return db.attempt.findMany({
+    where: { userId, paperId: { in: paperIds }, active: true,
+      OR: [{ deadline: null }, { deadline: { gt: new Date() } }] },
+    select: { id: true, paperId: true, total: true },
+  });
+}
+
 export async function ownedAttempt(id: string) {
   const userId = await learnerId();
   const where = { id, userId };
