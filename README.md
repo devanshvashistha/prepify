@@ -1,6 +1,14 @@
 # Prepify
 
-Prepify requires a verified email and an active account. Students use `/` and administrators use `/admin`. The database probe at `/api/health` remains public. Student profiles and onboarding follow in Phase 3.
+Prepify requires a verified email and an active account. Students use `/` and administrators use `/admin`. The database probe at `/api/health` remains public.
+
+## Student workspace
+
+After sign-in, students without a completed profile go to `/onboarding`. Save your name, institution, branch or discipline, optional degree and graduation year. The next visit resumes at goal selection. Choose Service-based SDE, Product-based SDE or Core/Analyst to finish setup.
+
+The dashboard shows your saved details and goal. Use `/profile` to edit your details or `/goal` to change your target. Each distinct selection records a pending evaluation request. Scores, benchmarks, gap calculations and recommendations depend on later phases. Unavailable dimensions have no numeric value.
+
+When upgrading from Phase 2.1, run `npm run db:deploy`, reapply `prisma/runtime-grants.sql` as database owner, then run `npm run prisma:generate` and restart Next.js. The migration includes the three initial tiers.
 
 ## Prerequisites
 

@@ -6,12 +6,12 @@ import type { Role } from "@/generated/prisma/client";
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
 
-const currentUser = cache(async () => {
+export const currentUser = cache(async () => {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return null;
   return db.user.findUnique({
     where: { id: session.user.id, status: "ACTIVE", emailVerified: true },
-    select: { id: true, role: true, name: true },
+    select: { id: true, role: true, name: true, email: true },
   });
 });
 

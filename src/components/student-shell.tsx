@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
-import { GraduationCap, House, Menu, PanelLeft, X } from "lucide-react";
+import { GraduationCap, LayoutDashboard, Menu, PanelLeft, Target, UserRound, X } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { SignOut } from "@/components/sign-out";
 
 function Navigation({ close }: { close?: () => void }) {
+  const path = usePathname();
   return (
     <>
       <div className="flex h-17 items-center gap-2.5 px-5 text-xl font-bold tracking-tight">
@@ -19,11 +21,17 @@ function Navigation({ close }: { close?: () => void }) {
             aria-label="Close navigation"><X /></Button>
         )}
       </div>
-      <nav aria-label="Student" className="p-3">
-        <Link href="/" aria-current="page" onClick={close}
-          className="flex items-center gap-3 rounded-md bg-accent px-3 py-3 text-sm font-semibold text-accent-foreground">
-          <House size={18} aria-hidden /> Home
-        </Link>
+      <nav aria-label="Student" className="space-y-1 p-3">
+        {([
+          ["/", "Dashboard", LayoutDashboard],
+          ["/profile", "My profile", UserRound],
+          ["/goal", "Placement goal", Target],
+        ] as const).map(([href, label, Icon]) => (
+          <Link key={href} href={href} aria-current={path === href ? "page" : undefined} onClick={close}
+            className="flex items-center gap-3 rounded-md px-3 py-3 text-sm font-medium text-muted-foreground hover:bg-muted aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground">
+            <Icon size={18} aria-hidden /> {label}
+          </Link>
+        ))}
       </nav>
     </>
   );
@@ -38,7 +46,7 @@ export function StudentShell({ children }: { children: ReactNode }) {
       <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:bg-card focus:p-3">
         Skip to content
       </a>
-      {expanded && <aside className="hidden w-60 border-r bg-card md:block"><Navigation /></aside>}
+      {expanded && <aside className="hidden w-60 shrink-0 border-r bg-card md:block"><Navigation /></aside>}
       <dialog ref={drawer} aria-label="Student navigation"
         className="m-0 h-dvh max-h-none w-72 bg-card text-foreground backdrop:bg-slate-950/35">
         <Navigation close={() => drawer.current?.close()} />
@@ -53,7 +61,7 @@ export function StudentShell({ children }: { children: ReactNode }) {
           <span className="text-sm font-medium">Student workspace</span>
           <SignOut />
         </header>
-        <main id="content" className="grid flex-1 place-items-center p-6">{children}</main>
+        <main id="content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:p-8 lg:p-10">{children}</main>
       </div>
     </div>
   );

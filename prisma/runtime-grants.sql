@@ -5,3 +5,6 @@ GRANT INSERT, UPDATE, DELETE ON prepify.Session TO 'prepify'@'127.0.0.1';
 GRANT INSERT, UPDATE, DELETE ON prepify.Account TO 'prepify'@'127.0.0.1';
 GRANT INSERT, UPDATE, DELETE ON prepify.Verification TO 'prepify'@'127.0.0.1';
 GRANT INSERT, UPDATE, DELETE ON prepify.RateLimit TO 'prepify'@'127.0.0.1';
+GRANT UPDATE (name) ON prepify.User TO 'prepify'@'127.0.0.1';
+GRANT INSERT, UPDATE ON prepify.StudentProfile TO 'prepify'@'127.0.0.1';
+GRANT INSERT ON prepify.GoalSelection TO 'prepify'@'127.0.0.1';

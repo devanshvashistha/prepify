@@ -18,19 +18,20 @@ enum AccountStatus {
 }
 
 model User {
-  id            String        @id
-  name          String        @db.VarChar(100)
-  email         String        @unique @db.VarChar(254)
-  emailVerified Boolean       @default(false)
-  image         String?       @db.Text
+  id             String          @id
+  name           String          @db.VarChar(100)
+  email          String          @unique @db.VarChar(254)
+  emailVerified  Boolean         @default(false)
+  image          String?         @db.Text
   // MySQL supplies both defaults. The runtime account cannot write these columns.
-  role          Role          @default(dbgenerated("'STUDENT'"))
-  status        AccountStatus @default(dbgenerated("'ACTIVE'"))
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
-  sessions      Session[]
-  accounts      Account[]
-  auditEvents   AuditEvent[]
+  role           Role            @default(dbgenerated("'STUDENT'"))
+  status         AccountStatus   @default(dbgenerated("'ACTIVE'"))
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  sessions       Session[]
+  accounts       Account[]
+  auditEvents    AuditEvent[]
+  studentProfile StudentProfile?
 
   @@index([role, status])
 }
@@ -96,4 +97,44 @@ model AuditEvent {
   createdAt DateTime @default(now())
 
   @@index([targetId, createdAt])
+}
+
+model StudentProfile {
+  userId         String          @id
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  institution    String          @db.VarChar(160)
+  discipline     String          @db.VarChar(120)
+  degree         String?         @db.VarChar(100)
+  graduationYear Int             @db.UnsignedSmallInt
+  tierId         String?         @db.VarChar(64)
+  tier           PlacementTier?  @relation(fields: [tierId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  completedAt    DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  goalSelections GoalSelection[]
+
+  @@index([tierId])
+}
+
+model PlacementTier {
+  id          String           @id @db.VarChar(64)
+  name        String           @unique @db.VarChar(100)
+  description String           @db.VarChar(300)
+  active      Boolean          @default(true)
+  profiles    StudentProfile[]
+  selections  GoalSelection[]
+}
+
+model GoalSelection {
+  id                    String         @id @default(cuid())
+  userId                String
+  profile               StudentProfile @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  tierId                String         @db.VarChar(64)
+  tier                  PlacementTier  @relation(fields: [tierId], references: [id], onDelete: Restrict)
+  evaluationRequestedAt DateTime       @default(now())
+  evaluatedAt           DateTime?
+
+  @@index([userId, evaluationRequestedAt])
+  @@index([tierId])
+  @@index([evaluatedAt, evaluationRequestedAt])
 }
