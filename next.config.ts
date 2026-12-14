@@ -9,7 +9,7 @@ const config: NextConfig = {
   experimental: { agentUpgrade: false },
   devIndicators: false,
   poweredByHeader: false,
-  serverExternalPackages: ["@prisma/adapter-mariadb", "mariadb"],
+  serverExternalPackages: ["@prisma/adapter-mariadb", "mariadb", "nodemailer"],
 };
 
 export default config;

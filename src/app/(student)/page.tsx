@@ -1,6 +1,9 @@
 import { EmptyState } from "@/components/states";
 
-export default function Home() {
+import { requireRole } from "@/server/services/access";
+
+export default async function Home() {
+  await requireRole("STUDENT");
   return (
     <EmptyState title="Welcome to Prepify" icon={
       <svg width="176" height="120" viewBox="0 0 176 120" fill="none">

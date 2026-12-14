@@ -1,5 +1,8 @@
 import { StudentShell } from "@/components/student-shell";
 
-export default function StudentLayout({ children }: LayoutProps<"/">) {
+import { requireRole } from "@/server/services/access";
+
+export default async function StudentLayout({ children }: LayoutProps<"/">) {
+  await requireRole("STUDENT");
   return <StudentShell>{children}</StudentShell>;
 }

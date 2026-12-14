@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
 import { GraduationCap, House, Menu, PanelLeft, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SignOut } from "@/components/sign-out";
 
 function Navigation({ close }: { close?: () => void }) {
   return (
@@ -50,6 +51,7 @@ export function StudentShell({ children }: { children: ReactNode }) {
             className="hidden md:inline-flex" onClick={() => setExpanded(!expanded)}><PanelLeft /></Button>
           <span className="h-5 border-l" />
           <span className="text-sm font-medium">Student workspace</span>
+          <SignOut />
         </header>
         <main id="content" className="grid flex-1 place-items-center p-6">{children}</main>
       </div>

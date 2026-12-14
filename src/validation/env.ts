@@ -15,9 +15,14 @@ const databaseUrl = z.string().refine((value) => {
 const schema = z.object({
   DATABASE_URL: databaseUrl,
   MYSQL_PUBLIC_KEY_PATH: z.string().trim().min(1).optional(),
+  SMTP_URL: z.url({ protocol: /^smtps:$/ }).optional(),
+  SMTP_FROM: z.email().optional(),
+  TRUSTED_IP_HEADER: z.enum(["x-real-ip", "cf-connecting-ip"]).optional(),
   BETTER_AUTH_SECRET: z.string().trim().min(32, "Use at least 32 random characters"),
   APP_URL: z.url({ protocol: /^https?$/ }).refine((value) =>
     URL.canParse(value) && new URL(value).origin === value, "Expected an HTTP(S) origin"),
+}).refine((data) => !!data.SMTP_URL === !!data.SMTP_FROM, {
+  message: "Configure SMTP_URL and SMTP_FROM together", path: ["SMTP_URL"],
 });
 
 export function readEnv(source: NodeJS.ProcessEnv) {

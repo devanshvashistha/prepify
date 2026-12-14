@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "db:deploy": "node --env-file=.env.migrate node_modules/prisma/build/index.js migrate deploy",
+    "admin:bootstrap": "node --env-file=.env.migrate --env-file=.env --import tsx scripts/bootstrap-admin.ts",
     "dev": "next dev",
     "build": "prisma generate && next build",
     "start": "next start",
@@ -14,14 +16,18 @@
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.3.2",
+    "@hookform/resolvers": "7.0.16",
     "@prisma/adapter-mariadb": "7.10.1",
     "@prisma/client": "7.10.1",
+    "better-auth": "1.7.30",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "lucide-react": "1.91.0",
     "next": "16.5.1",
+    "nodemailer": "10.6.7",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-hook-form": "7.93.0",
     "server-only": "0.0.1",
     "sonner": "2.0.8",
     "tailwind-merge": "3.7.3",
@@ -30,6 +36,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "24.19.5",
+    "@types/nodemailer": "8.0.2",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "dotenv": "18.0.10",
@@ -37,6 +44,7 @@
     "eslint-config-next": "16.5.1",
     "prisma": "7.10.1",
     "tailwindcss": "4.3.5",
+    "tsx": "4.23.16",
     "typescript": "5.9.3"
   }
 }

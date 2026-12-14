@@ -6,3 +6,94 @@ generator client {
 datasource db {
   provider = "mysql"
 }
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  DISABLED
+}
+
+model User {
+  id            String        @id
+  name          String        @db.VarChar(100)
+  email         String        @unique @db.VarChar(254)
+  emailVerified Boolean       @default(false)
+  image         String?       @db.Text
+  // MySQL supplies both defaults. The runtime account cannot write these columns.
+  role          Role          @default(dbgenerated("'STUDENT'"))
+  status        AccountStatus @default(dbgenerated("'ACTIVE'"))
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  auditEvents   AuditEvent[]
+
+  @@index([role, status])
+}
+
+model Session {
+  id        String   @id
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?  @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  password              String?   @db.Text
+  accessToken           String?   @db.Text
+  refreshToken          String?   @db.Text
+  idToken               String?   @db.Text
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id
+  identifier String   @unique
+  value      String   @db.Text
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([expiresAt])
+}
+
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+}
+
+model AuditEvent {
+  id        String   @id @default(cuid())
+  action    String
+  targetId  String?
+  target    User?    @relation(fields: [targetId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+
+  @@index([targetId, createdAt])
+}

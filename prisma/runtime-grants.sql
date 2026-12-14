@@ -1,0 +1,7 @@
+-- Run as the database owner after deployment. Adjust account and database names if needed.
+GRANT INSERT (id, name, email, emailVerified, image, createdAt, updatedAt),
+      UPDATE (emailVerified, updatedAt) ON prepify.User TO 'prepify'@'127.0.0.1';
+GRANT INSERT, UPDATE, DELETE ON prepify.Session TO 'prepify'@'127.0.0.1';
+GRANT INSERT, UPDATE, DELETE ON prepify.Account TO 'prepify'@'127.0.0.1';
+GRANT INSERT, UPDATE, DELETE ON prepify.Verification TO 'prepify'@'127.0.0.1';
+GRANT INSERT, UPDATE, DELETE ON prepify.RateLimit TO 'prepify'@'127.0.0.1';

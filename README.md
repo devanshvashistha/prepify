@@ -1,6 +1,6 @@
 # Prepify
 
-Phase 1 provides a Next.js App Router shell at `/` and a database probe at `/api/health`. The workspace is empty. There are no accounts, application tables or migrations yet.
+Phase 2 adds email and password authentication to the Next.js shell. Students use `/` and administrators use `/admin`. The database probe at `/api/health` remains public. Student profiles and onboarding follow in Phase 3.
 
 ## Prerequisites
 
@@ -8,13 +8,15 @@ Use Node.js 24 LTS with npm, Git and a running [MySQL 8 server](https://dev.mysq
 
 ## Set up a local database
 
-Connect as a local administrator with `mysql -u root -p`. Replace the password marker below with a fresh random password before executing the SQL. Use a dedicated database and read-only application account for this phase.
+Connect as a local administrator with `mysql -u root -p`. Replace each password marker with a different random password. For existing Phase 1 setups, keep the database and application user and add only the migration user and its grant.
 
 ```sql
 SELECT VERSION(), @@port, @@datadir, @@caching_sha2_password_public_key_path;
 CREATE DATABASE prepify CHARACTER SET utf8mb4;
 CREATE USER 'prepify'@'127.0.0.1' IDENTIFIED BY 'REPLACE_ME';
 GRANT SELECT ON prepify.* TO 'prepify'@'127.0.0.1';
+CREATE USER 'prepify_migrate'@'127.0.0.1' IDENTIFIED BY 'REPLACE_ME';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES ON prepify.* TO 'prepify_migrate'@'127.0.0.1';
 ```
 
 Use the server’s public key for local MySQL 8 password authentication. Resolve a relative public key path against the data directory returned above. If necessary, have the administrator copy only `public_key.pem` to a readable location. Keep the private key in MySQL's data directory.
@@ -23,11 +25,14 @@ Use the server’s public key for local MySQL 8 password authentication. Resolve
 
 1. Copy `.env.example` to `.env` using `Copy-Item .env.example .env` in PowerShell or `cp .env.example .env` in a POSIX shell. Preserve an existing configured file.
 2. Set `DATABASE_URL` to the MySQL URL with the actual password, port and database. Percent-encode special characters in credentials. URL query parameters are unsupported. Uncomment `MYSQL_PUBLIC_KEY_PATH` and set its absolute path using forward slashes for local caching SHA-2 authentication. Remote hosts use TLS with certificate verification.
-3. Generate a separate `BETTER_AUTH_SECRET` with `node -p "require('node:crypto').randomBytes(32).toString('hex')"`. Store the output only in `.env`. This reserves a secret for a later phase. Set `APP_URL` to the browser origin, usually `http://localhost:3000`, without a trailing slash.
-4. Run the following commands. Installation generates the Prisma client. No migration or seed is required.
+3. Generate `BETTER_AUTH_SECRET` with `node -p "require('node:crypto').randomBytes(32).toString('hex')"`. Store the output only in `.env`. Set `APP_URL` to the exact browser origin without a trailing slash. Use HTTPS in production.
+4. Create a separate ignored `.env.migrate` with just `MIGRATION_DATABASE_URL` using the migration account and the same database. See the commented example at the end of `.env.example`. Keep this file off the web server in production.
+5. Install dependencies and apply migrations. As the database owner, run `SOURCE prisma/runtime-grants.sql` in the MySQL client from the project root after deployment, before starting the app. Adjust names in the SQL if using a different host or database.
 
 ```sh
 npm ci
+npm run db:deploy
+# Apply the runtime grants in the MySQL client here.
 npm run dev
 ```
 
@@ -35,11 +40,23 @@ Open [the workspace](http://localhost:3000) and [the database probe](http://loca
 
 Next.js validates configuration before development, type generation, builds and startup. Missing settings produce an error naming the variables. Keep secrets out of Git and client code.
 
+## Authentication
+
+Use [registration](http://localhost:3000/register) to create a student, then [sign in](http://localhost:3000/login). Public registration accepts a name, email and password of 12–128 characters. Email ownership is not verified during registration. Better Auth manages password hashing and database-backed sessions with a seven-day expiry. The server checks current role and account status on protected requests.
+
+To provision the first administrator, supply `ADMIN_NAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` through a trusted terminal session or secret manager. Run `npm run admin:bootstrap`, then clear these variables. Use a new email you control. The command creates one account and an audit entry in a transaction. It refuses existing users and a second administrator. There are no default credentials.
+
+For [password recovery](http://localhost:3000/forgot-password), set `SMTP_URL` to an authenticated `smtps://` URL and `SMTP_FROM` to the sender address. Without both settings, development captures reset messages in ignored `private/mail/` and production returns HTTP 503 for recovery requests. Treat these files as credentials and remove them after testing. Links expire after 15 minutes. Resetting a password revokes prior sessions.
+
+Rate limits use MySQL. Without a trusted client IP, requests share a per-path limit. For production, configure `TRUSTED_IP_HEADER` only behind a proxy that overwrites it and blocks direct origin access. Never expose the development server publicly.
+
 ## Commands
 
 | Command | Purpose |
 | --- | --- |
 | `npm run dev` | Start the development server |
+| `npm run db:deploy` | Apply committed migrations with the CLI account |
+| `npm run admin:bootstrap` | Create the first administrator once |
 | `npm run lint` | Run ESLint with zero warnings allowed |
 | `npm run typecheck` | Generate route types and check strict TypeScript |
 | `npx prisma validate` | Validate the schema |
