@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { LocalTime } from "@/components/assessments/runner";
-import { goalComparison } from "@/server/services/competency";
+import type { goalComparison } from "@/server/services/competency";
 import { getStudent } from "@/server/services/student";
 import { labels } from "@/validation/scoring";
 
@@ -18,8 +18,7 @@ export async function MissingBenchmark() {
     "This goal is inactive. Comparisons are paused."} <Link className="font-semibold text-primary" href="/goal">Review goals →</Link></p>;
 }
 
-export async function GapSummary() {
-  const { current } = await goalComparison();
+export function GapSummary({ current }: { current: Report | null }) {
   return <section className="space-y-4 rounded-2xl border bg-card p-5 sm:p-6">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h2 className="font-semibold">Skill gaps</h2>

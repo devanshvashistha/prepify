@@ -10,7 +10,13 @@ The dashboard shows your saved details, goal, latest coding scores and priority 
 
 When upgrading from Phase 2.1 through Phase 6, run `npm run db:deploy`, reapply `prisma/runtime-grants.sql` as database owner, then run `npm run prisma:generate`, `npm run db:seed-learning`, `npm run db:seed-assessments` and `npm run db:seed-interviews` in order. Restart Next.js. The migrations include the three initial tiers and preserve access for existing administrators.
 
-For a Phase 7, 8 or 9 upgrade, run `npm run db:deploy`, reapply `prisma/runtime-grants.sql` as database owner, run `npm run prisma:generate` and restart Next.js.
+For a Phase 7 through 10 upgrade, run `npm run db:deploy`, reapply `prisma/runtime-grants.sql` as database owner, run `npm run prisma:generate` and restart Next.js.
+
+### Personal roadmap
+
+Open `/roadmap` for the next unlocked step, priorities, lessons, external practice and earlier versions. The dashboard summarizes progress. Only measured coding shortfalls generate recommendations from the published DSA curriculum. Each step includes the lessons and practice relevant to your gaps. Learn and Roadmap share manual completion marks. A revised task may need another review. Select **Why this version?** to see changes.
+
+Run `npm run check:roadmap` for synthetic checks. See [roadmap rules and examples](docs/ROADMAP.md) for matching, prerequisites and versioning.
 
 ### Placement benchmarks and skill gaps
 

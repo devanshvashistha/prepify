@@ -4,6 +4,7 @@ import type { Evaluation } from "@/lib/competency";
 import { compare, type Comparison } from "@/lib/gaps";
 import { targets } from "@/validation/benchmarks";
 import { captureScore } from "./scoring";
+import { recordRoadmap } from "./roadmap";
 
 type Tx = Prisma.TransactionClient;
 const latest = (tx: Tx, userId: string) => tx.competencySnapshot.findFirst({
@@ -49,6 +50,7 @@ export async function reconcile(tx: Tx, userId: string, rescore = false) {
     });
     if (current && current.id === selection.id) currentId = saved.id;
   }
+  if (currentId) await recordRoadmap(tx, userId, currentId);
   return { created, currentId };
 }
 

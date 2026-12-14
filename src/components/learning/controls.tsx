@@ -7,7 +7,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { Item } from "@/server/services/learning";
 
-export function Controls({ item, blocked }: { item: Item; blocked: boolean }) {
+type ProgressItem = Pick<Item, "id" | "revision" | "done"> & { saved?: boolean };
+export function Controls({ item, blocked }: { item: ProgressItem; blocked: boolean }) {
   const router = useRouter();
   const [busy, start] = useTransition();
   function update(field: "bookmark" | "complete", value: boolean) {
@@ -27,9 +28,9 @@ export function Controls({ item, blocked }: { item: Item; blocked: boolean }) {
         aria-pressed={item.done} onClick={() => update("complete", !item.done)}>
         {item.done ? <Check /> : <Circle />} {item.done ? "Completed · Undo" : blocked ? "Prerequisites pending" : "Mark complete"}
       </Button>
-      <Button disabled={busy} variant="ghost" aria-pressed={item.saved} onClick={() => update("bookmark", !item.saved)}>
+      {item.saved !== undefined && <Button disabled={busy} variant="ghost" aria-pressed={item.saved} onClick={() => update("bookmark", !item.saved)}>
         <Bookmark className={item.saved ? "fill-primary text-primary" : ""} /> {item.saved ? "Saved" : "Bookmark"}
-      </Button>
+      </Button>}
     </div>
   );
 }

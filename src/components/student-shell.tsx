@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
-import { Activity, ChartNoAxesColumn, BookOpen, ClipboardList, FileText, MessagesSquare, Library, GraduationCap, LayoutDashboard, Menu, PanelLeft, Target, UserRound, X } from "lucide-react";
+import { Activity, ChartNoAxesColumn, BookOpen, ClipboardList, FileText, MessagesSquare, Library, GraduationCap, LayoutDashboard, Menu, PanelLeft, Route, Target, UserRound, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { SignOut } from "@/components/sign-out";
@@ -24,6 +24,7 @@ function Navigation({ close }: { close?: () => void }) {
       <nav aria-label="Student" className="space-y-1 p-3">
         {([
           ["/", "Dashboard", LayoutDashboard],
+          ["/roadmap", "Roadmap", Route],
           ["/coding", "Coding activity", Activity],
           ["/competency", "Competency", ChartNoAxesColumn],
           ["/gaps", "Skill gaps", Target],

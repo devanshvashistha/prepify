@@ -7,10 +7,13 @@ import { AttemptHistory } from "@/components/assessments/history";
 import { CodingSummary } from "@/components/coding/summary";
 import { CompetencySummary } from "@/components/competency/results";
 import { GapSummary } from "@/components/competency/gaps";
+import { studentRoadmap } from "@/server/services/competency";
+import { RoadmapSummary } from "@/components/roadmap";
 
 export default async function Home() {
   const { name, email, profile } = await getStudent();
   if (!profile?.completedAt || !profile.tier) redirect("/onboarding");
+  const { current, latest } = await studentRoadmap();
 
   return (
     <div className="space-y-6">
@@ -43,7 +46,8 @@ export default async function Home() {
           <circle cx="74" cy="47" r="14" fill="#ffc16e"/>
         </svg>
       </section>
-      <GapSummary />
+      <RoadmapSummary latest={latest} />
+      <GapSummary current={current} />
       <CodingSummary />
       <StudyOverview compact />
       <AttemptHistory compact />

@@ -5,6 +5,16 @@ import { rubric } from "@/validation/scoring";
 import { learnerId } from "./student";
 import { currentConfig, lockLearner } from "./scoring";
 import { readGaps, reconcile } from "./gaps";
+import { readVersions } from "./roadmap";
+
+export async function studentRoadmap(page?: number) {
+  const userId = await learnerId();
+  return db.$transaction(async tx => {
+    await lockLearner(tx, userId);
+    const { current } = await readGaps(tx, userId);
+    return { current, ...await readVersions(tx, userId, !!current, page) };
+  }, { timeout: 20000 });
+}
 
 export async function goalComparison(page?: number) {
   const userId = await learnerId();

@@ -32,3 +32,4 @@ GRANT INSERT, UPDATE (name, description, active, revision) ON prepify.PlacementT
 GRANT UPDATE (evaluatedAt) ON prepify.GoalSelection TO 'prepify'@'127.0.0.1';
 GRANT INSERT ON prepify.Benchmark TO 'prepify'@'127.0.0.1';
 GRANT INSERT ON prepify.GapSnapshot TO 'prepify'@'127.0.0.1';
+GRANT INSERT ON prepify.RoadmapVersion TO 'prepify'@'127.0.0.1';
