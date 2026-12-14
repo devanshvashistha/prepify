@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f8fafb;
+  --foreground: #15263b;
+  --card: #fff;
+  --card-foreground: var(--foreground);
+  --primary: #006d65;
+  --primary-foreground: white;
+  --muted: #eef2f5;
+  --muted-foreground: #526477;
+  --accent: #dff5f0;
+  --accent-foreground: #006158;
+  --destructive: #b42339;
+  --border: #dfe6ec;
+  --ring: #008277;
+  --radius: 0.75rem;
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+}
+
+@layer base {
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground font-sans antialiased; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-ring; }
+  h1 { @apply text-2xl font-semibold tracking-tight sm:text-3xl; }
+}

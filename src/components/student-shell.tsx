@@ -1,0 +1,58 @@
+"use client";
+
+import Link from "next/link";
+import { useRef, useState, type ReactNode } from "react";
+import { GraduationCap, House, Menu, PanelLeft, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+function Navigation({ close }: { close?: () => void }) {
+  return (
+    <>
+      <div className="flex h-17 items-center gap-2.5 px-5 text-xl font-bold tracking-tight">
+        <span className="rounded-lg bg-primary p-1.5 text-primary-foreground">
+          <GraduationCap aria-hidden />
+        </span>
+        Prepify
+        {close && (
+          <Button variant="ghost" size="icon" className="ml-auto" onClick={close}
+            aria-label="Close navigation"><X /></Button>
+        )}
+      </div>
+      <nav aria-label="Student" className="p-3">
+        <Link href="/" aria-current="page" onClick={close}
+          className="flex items-center gap-3 rounded-md bg-accent px-3 py-3 text-sm font-semibold text-accent-foreground">
+          <House size={18} aria-hidden /> Home
+        </Link>
+      </nav>
+    </>
+  );
+}
+
+export function StudentShell({ children }: { children: ReactNode }) {
+  const drawer = useRef<HTMLDialogElement>(null);
+  const [expanded, setExpanded] = useState(true);
+
+  return (
+    <div className="flex min-h-dvh">
+      <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:bg-card focus:p-3">
+        Skip to content
+      </a>
+      {expanded && <aside className="hidden w-60 border-r bg-card md:block"><Navigation /></aside>}
+      <dialog ref={drawer} aria-label="Student navigation"
+        className="m-0 h-dvh max-h-none w-72 bg-card text-foreground backdrop:bg-slate-950/35">
+        <Navigation close={() => drawer.current?.close()} />
+      </dialog>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-17 items-center gap-3 border-b bg-card px-4 sm:px-6">
+          <Button variant="ghost" size="icon" aria-label="Open navigation"
+            className="md:hidden" onClick={() => drawer.current?.showModal()}><Menu /></Button>
+          <Button variant="ghost" size="icon" aria-expanded={expanded} aria-label="Toggle sidebar"
+            className="hidden md:inline-flex" onClick={() => setExpanded(!expanded)}><PanelLeft /></Button>
+          <span className="h-5 border-l" />
+          <span className="text-sm font-medium">Student workspace</span>
+        </header>
+        <main id="content" className="grid flex-1 place-items-center p-6">{children}</main>
+      </div>
+    </div>
+  );
+}

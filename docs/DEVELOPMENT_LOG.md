@@ -23,3 +23,23 @@ Record actual verification evidence for each phase. Do not mark a phase complete
 - Verification: PowerShell added carriage returns to the first `git check-ignore --stdin` probe. Rechecked with direct path arguments using `git check-ignore --`. All 18 sample paths for local configuration, dependencies, builds, uploads, backups and IDE files were ignored. The root environment template, migration SQL, seed script and resume route remained trackable. `git diff --cached --check` passed.
 - Limitations: Build, type, lint and migration checks do not apply before scaffolding.
 - Git checkpoint: `chore: establish Phase 0 contributor conventions and Git exclusions`.
+
+## Phase 1 — Application foundation
+
+- **2026-12-14 · Complete** — Master plan §§3, 8.4–8.5, 11.1 and 12. Scope covers startup, the responsive shell, typed configuration and a live MySQL 8 probe.
+- **Files** — Root npm, TypeScript, ESLint, Next, PostCSS, shadcn and Prisma configuration, lockfile, `.env.example`, `.gitignore`, `README.md`, `prisma/schema.prisma`, `src/{app,components,lib,server,validation}` and this log.
+- **Decisions** — Followed the [Next.js installation guide](https://nextjs.org/docs/app/getting-started/installation), [manual shadcn/ui setup](https://ui.shadcn.com/docs/installation/manual) and [Prisma MySQL guide](https://www.prisma.io/docs/orm/overview/databases/mysql). Used `npm install --save-exact` and `npm install -D --save-exact`. Pinned Next.js and its ESLint config at 16.5.1, React at 19.3.1 and Prisma CLI, client and adapter at 7.10.1. The adapter brings mariadb 3.5.4. Kept ESLint 9 for plugin peer compatibility despite npm's end-of-support warning. Revisit when the React plugin supports ESLint 10. Deferred date-fns and authentication. Disabled Next's automatic AGENTS.md edits.
+- **Checks** — On Windows with Node 25.6.1 and npm 11.21.3, `npm run prisma:generate`, `npx prisma validate`, `npm run lint`, `npm run typecheck` and `npm run build` passed after correcting the local font import. `npm ci --dry-run --offline --no-audit --ignore-scripts` checked the lockfile. An empty environment passed to `readEnv` reported all three required names. Invalid process overrides stopped Next type generation without displaying values.
+- **Runtime** — `npm run dev` and `next start` served HTTP 200 for the home page. The initial health request returned 503 with only an unavailable status. Configured the server public key and replaced a MariaDB-only query timeout with a socket timeout. After restart, `curl.exe -i` confirmed uncached HTTP 200 and connected status in development and production. Verified MySQL 8.4.13 directly. Checked desktop sidebar toggling and the 375×680 drawer including Escape and focus return.
+- **Local instance** — The installed service runs MySQL 9.7. Left it unchanged and ran the verified MySQL 8.4 ZIP separately on loopback port 3384. The local app uses an ignored `.env`. The instance's administrative option file is private to the local setup outside Git. This instance has no Windows service. After a reboot, restart it from PowerShell if using that setup.
+
+```powershell
+$base = "$env:LOCALAPPDATA\PrepifyMySQL84"
+$bin = "$base\mysql-8.4.13.1-winx64\bin"
+Start-Process "$bin\mysqld.exe" -WindowStyle Hidden -ArgumentList '--no-defaults', "--datadir=`"$base\data`"", '--port=3384', '--bind-address=127.0.0.1', '--mysqlx=OFF'
+# To stop the instance later, run the following command separately.
+# & "$bin\mysqladmin.exe" "--defaults-file=$base\admin.ini" shutdown
+```
+
+- **Limitations** — No application models, migrations, authentication or feature pages. Remote database TLS and a second machine install were not tested.
+- **Git checkpoint** — `feat: scaffold Prepify shell and verify MySQL connectivity with Prisma 7`.
