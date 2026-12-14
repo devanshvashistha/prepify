@@ -25,7 +25,7 @@ const schema = z.object({
   GEEKSFORGEEKS_FEED_URL: feed, GEEKSFORGEEKS_FEED_TOKEN: token,
   DATABASE_URL: databaseUrl,
   MYSQL_PUBLIC_KEY_PATH: z.string().trim().min(1).optional(),
-  SMTP_URL: z.url({ protocol: /^smtps:$/ }).optional(),
+  SMTP_URL: z.url({ protocol: /^smtps$/ }).optional(),
   SMTP_FROM: z.email().optional(),
   TRUSTED_IP_HEADER: z.enum(["x-real-ip", "cf-connecting-ip"]).optional(),
   BETTER_AUTH_SECRET: z.string().trim().min(32, "Use at least 32 random characters"),
