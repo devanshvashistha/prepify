@@ -4,6 +4,7 @@ import { db } from "@/server/db";
 import { env } from "@/server/env";
 import { codingCommand } from "@/validation/coding";
 import { studentAccess } from "@/server/services/student";
+import { capture, lockLearner } from "@/server/services/competency";
 import { adapters, type NormalizedEvent } from "./adapters";
 import { requestFeed } from "./feed";
 
@@ -17,6 +18,7 @@ const interrupted = { state: "INTERRUPTED", active: null } as const;
 
 async function finish(profile: CodingProfile, runId: string, source: Input["source"], batch: Batch) {
   return db.$transaction(async tx => {
+    await lockLearner(tx, profile.userId);
     const now = new Date();
     const claimed = await tx.codingSync.updateMany({
       where: { id: runId, active: true, profile: { userId: profile.userId, disconnectedAt: null } },
@@ -59,6 +61,7 @@ async function finish(profile: CodingProfile, runId: string, source: Input["sour
     } });
     await tx.codingProfile.update({ where: { id: profileId, disconnectedAt: null },
       data: source === "FEED" ? { lastSyncAt: now } : { lastImportAt: now } });
+    await capture(tx, profile.userId);
     return true;
   }, { timeout: 20000 });
 }
@@ -118,20 +121,27 @@ export async function codingAction(body: unknown) {
       if (await db.codingProfile.count({ where: { userId, connectedAt: { gt: new Date(Date.now() - 60000) } } }) >= 10) {
         return { status: 429 };
       }
-      const profile = prior ? await db.codingProfile.update({
-        where: { id: prior.id, userId, disconnectedAt: { not: null } },
-        data: { disconnectedAt: null, connectedAt: new Date() },
+      const profile = prior ? await db.$transaction(async tx => {
+        await lockLearner(tx, userId);
+        const restored = await tx.codingProfile.update({
+          where: { id: prior.id, userId, disconnectedAt: { not: null } },
+          data: { disconnectedAt: null, connectedAt: new Date() },
+        });
+        await capture(tx, userId);
+        return restored;
       }) : await db.codingProfile.create({ data: { userId, platform, handle } });
       return await synchronize(userId, profile.id, { source: "FEED" });
     }
     if (input.action === "disconnect") {
       return await db.$transaction(async tx => {
+        await lockLearner(tx, userId);
         const result = await tx.codingProfile.updateMany({
           where: { id: input.id, userId, disconnectedAt: null }, data: { disconnectedAt: new Date() },
         });
         if (!result.count) return { status: 404 };
         await tx.codingSync.updateMany({ where: { profileId: input.id, active: true },
           data: { ...interrupted, finishedAt: new Date() } });
+        await capture(tx, userId);
         return { status: 204 };
       });
     }

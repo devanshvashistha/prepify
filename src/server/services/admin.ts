@@ -10,6 +10,8 @@ import { curriculum } from "@/validation/learning";
 import { assessmentEdit } from "@/validation/assessment";
 import { writeAssessment } from "./papers";
 import { interviewEdit } from "@/validation/interviews";
+import { scoringChange } from "@/validation/scoring";
+import { currentConfig } from "./competency";
 
 type Tx = Prisma.TransactionClient;
 const activeAdmin = { role: "ADMIN", status: "ACTIVE", emailVerified: true } as const;
@@ -113,7 +115,7 @@ export async function applyAdminChange(body: unknown) {
   const actor = await currentUser();
   if (!actor) return 401;
   if (actor.role !== "ADMIN") return 403;
-  const result = adminChange.or(curriculum).or(assessmentEdit).or(interviewEdit).safeParse(body);
+  const result = adminChange.or(curriculum).or(assessmentEdit).or(interviewEdit).or(scoringChange).safeParse(body);
   if (!result.success) return 400;
   const input = result.data;
   try {
@@ -122,6 +124,17 @@ export async function applyAdminChange(body: unknown) {
       const grants = await grantsFor(tx, actor.id);
       if (input.action === "access" || input.action === "status") {
         return changeAccount(tx, actor.id, grants, input);
+      }
+      if (input.action === "scoring") {
+        if (!grants.includes("ACCESS")) return 403;
+        const old = await currentConfig(tx);
+        if (old.version !== input.version || JSON.stringify(old.settings) === JSON.stringify(input.settings)) return 409;
+        const next = await tx.scoringConfig.create({ data: {
+          version: old.version + 1, settings: input.settings, algorithm: old.algorithm, rationale: input.rationale,
+        } });
+        await tx.auditEvent.create({ data: { actorId: actor.id, action: "SCORING_UPDATED",
+          details: JSON.stringify({ previous: old.version, current: next.version, settings: input.settings, rationale: next.rationale }) } });
+        return 201;
       }
       if (!grants.includes("CONTENT")) return 403;
       if (input.action === "interview") {

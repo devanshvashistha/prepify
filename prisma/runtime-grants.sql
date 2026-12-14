@@ -26,3 +26,5 @@ GRANT INSERT, UPDATE (label, targetRole, size, pdf, revision, deletedAt) ON prep
 GRANT INSERT, UPDATE (connectedAt, disconnectedAt, lastSyncAt, lastImportAt) ON prepify.CodingProfile TO 'prepify'@'127.0.0.1';
 GRANT INSERT, UPDATE ON prepify.CodingSync TO 'prepify'@'127.0.0.1';
 GRANT INSERT, UPDATE ON prepify.CodingEvent TO 'prepify'@'127.0.0.1';
+GRANT INSERT ON prepify.ScoringConfig TO 'prepify'@'127.0.0.1';
+GRANT INSERT ON prepify.CompetencySnapshot TO 'prepify'@'127.0.0.1';

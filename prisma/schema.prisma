@@ -18,27 +18,28 @@ enum AccountStatus {
 }
 
 model User {
-  codingProfiles CodingProfile[]
-  interviews     InterviewProgress[]
-  resumes        ResumeVersion[]
-  learning       StudyMark[]
-  attempts       Attempt[]
-  id             String              @id
-  name           String              @db.VarChar(100)
-  email          String              @unique @db.VarChar(254)
-  emailVerified  Boolean             @default(false)
-  image          String?             @db.Text
+  competencySnapshots CompetencySnapshot[]
+  codingProfiles      CodingProfile[]
+  interviews          InterviewProgress[]
+  resumes             ResumeVersion[]
+  learning            StudyMark[]
+  attempts            Attempt[]
+  id                  String               @id
+  name                String               @db.VarChar(100)
+  email               String               @unique @db.VarChar(254)
+  emailVerified       Boolean              @default(false)
+  image               String?              @db.Text
   // MySQL supplies both defaults. Registration cannot insert these columns.
-  role           Role                @default(dbgenerated("'STUDENT'"))
-  status         AccountStatus       @default(dbgenerated("'ACTIVE'"))
-  createdAt      DateTime            @default(now())
-  updatedAt      DateTime            @updatedAt
-  sessions       Session[]
-  accounts       Account[]
-  auditEvents    AuditEvent[]        @relation("AuditTarget")
-  actions        AuditEvent[]        @relation("AuditActor")
-  grants         AdminGrant[]
-  studentProfile StudentProfile?
+  role                Role                 @default(dbgenerated("'STUDENT'"))
+  status              AccountStatus        @default(dbgenerated("'ACTIVE'"))
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  sessions            Session[]
+  accounts            Account[]
+  auditEvents         AuditEvent[]         @relation("AuditTarget")
+  actions             AuditEvent[]         @relation("AuditActor")
+  grants              AdminGrant[]
+  studentProfile      StudentProfile?
 
   @@index([role, status])
 }
@@ -480,4 +481,28 @@ model CodingEvent {
   @@unique([profileId, source, eventKey])
   @@index([profileId, problemId])
   @@index([profileId, occurredAt])
+}
+
+model ScoringConfig {
+  version   Int                  @id
+  algorithm Int
+  settings  Json
+  rationale String               @db.VarChar(500)
+  createdAt DateTime             @default(now())
+  snapshots CompetencySnapshot[]
+}
+
+model CompetencySnapshot {
+  id            String        @id @default(cuid())
+  userId        String
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  configVersion Int
+  config        ScoringConfig @relation(fields: [configVersion], references: [version], onDelete: Restrict)
+  evaluatedAt   DateTime
+  fingerprint   String        @db.Char(64)
+  evidence      Json
+  result        Json
+
+  @@index([userId, evaluatedAt])
+  @@index([configVersion])
 }

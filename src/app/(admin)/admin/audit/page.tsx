@@ -18,9 +18,9 @@ export default async function Audit({ searchParams }: PageProps<"/admin/audit">)
                   {row.createdAt.toUTCString()}
                 </time>
               </div>
-              <p>{actor} → {target?.name ?? (row.action.startsWith("INTERVIEW") ? "Interview bank" :
+              <p>{actor} → {target?.name ?? (row.action === "SCORING_UPDATED" ? "Competency scoring" : row.action.startsWith("INTERVIEW") ? "Interview bank" :
                 /^(QUESTION|PAPER)_/.test(row.action) ? "Assessment bank" : "Removed account")}</p>
-              {row.details && (/^(UNIT|TOPIC|LESSON|PROBLEM|READING|QUESTION|PAPER|INTERVIEW)_(UPDATED|CREATED)$/.test(row.action) ?
+              {row.details && (/^(UNIT|TOPIC|LESSON|PROBLEM|READING|QUESTION|PAPER|INTERVIEW|SCORING)_(UPDATED|CREATED)$/.test(row.action) ?
                 <details><summary className="cursor-pointer text-primary">Content changes</summary>
                   <pre className="mt-2 whitespace-pre-wrap text-xs">{JSON.stringify(JSON.parse(row.details), null, 2)}</pre>
                 </details> : <p className="text-muted-foreground">{row.details}</p>)}

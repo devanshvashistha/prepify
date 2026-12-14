@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "check:competency": "node --import tsx scripts/check-competency.ts",
     "check:coding": "node --import tsx scripts/check-coding.ts",
     "db:seed-interviews": "node --env-file=.env.migrate --env-file=.env --import tsx prisma/seed-interviews.ts",
     "db:seed-assessments": "node --env-file=.env.migrate --env-file=.env --import tsx prisma/seed-assessments.ts",

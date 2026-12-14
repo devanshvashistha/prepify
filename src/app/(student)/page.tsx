@@ -1,17 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowUpRight, BadgeCheck, ChartNoAxesColumn, GraduationCap, Pencil, Target } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, GraduationCap, Pencil, Target } from "lucide-react";
 import { getStudent } from "@/server/services/student";
 import { StudyOverview } from "@/components/learning/overview";
 import { AttemptHistory } from "@/components/assessments/history";
 import { CodingSummary } from "@/components/coding/summary";
-
-const dimensions = [
-  "Data Structures and Algorithms",
-  "Problem-Solving Consistency",
-  "Coding Practice Depth",
-  "Topic Coverage Breadth",
-];
+import { CompetencySummary } from "@/components/competency/results";
 
 export default async function Home() {
   const { name, email, profile } = await getStudent();
@@ -77,19 +71,7 @@ export default async function Home() {
             ))}
           </dl>
         </section>
-        <section className="rounded-2xl border bg-card p-5 sm:p-6">
-          <h2 className="flex items-center gap-2 font-semibold"><ChartNoAxesColumn className="text-primary" /> Coding competency</h2>
-          <p className="mt-4 text-sm leading-6 text-muted-foreground">
-            Scoring and benchmark comparisons are not available yet. Activity imports do not produce scores.
-          </p>
-          <ul className="mt-3 divide-y text-sm">
-            {dimensions.map(label => (
-              <li key={label} className="flex flex-wrap items-center justify-between gap-2 py-3">
-                {label}<span className="rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">Unavailable</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <CompetencySummary />
       </div>
     </div>
   );
