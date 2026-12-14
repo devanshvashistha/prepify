@@ -10,6 +10,12 @@ The dashboard shows your saved details and goal. Use `/profile` to edit your det
 
 When upgrading from Phase 2.1 through Phase 6, run `npm run db:deploy`, reapply `prisma/runtime-grants.sql` as database owner, then run `npm run prisma:generate`, `npm run db:seed-learning`, `npm run db:seed-assessments` and `npm run db:seed-interviews` in order. Restart Next.js. The migrations include the three initial tiers and preserve access for existing administrators.
 
+For a Phase 7 upgrade, run `npm run db:deploy`, reapply `prisma/runtime-grants.sql` as database owner, run `npm run prisma:generate` and restart Next.js.
+
+### Coding activity
+
+[Coding activity](http://localhost:3000/coding) accepts LeetCode, CodeChef, HackerRank and GeeksforGeeks handles and profile links. Import your own permitted activity in [Prepify JSON format](docs/CODING_ACTIVITY.md). This is file-only by default. Live sync requires an authorized feed for each platform. Connecting a profile does not verify ownership. Disconnecting hides and retains history for reconnection. Audit administrators can review [platform monitoring](http://localhost:3000/admin/coding).
+
 ### Learning
 
 Open [Learn](http://localhost:3000/learn) for DSA, DBMS, Operating Systems and Computer Networks. The starter curriculum includes 45 short lessons with ungraded self-checks. The [library](http://localhost:3000/library) supports search, subject, topic, type, problem difficulty and private bookmarks. External resources may change or require a separate account.
@@ -114,6 +120,7 @@ Rate limits use MySQL. Without a trusted client IP, requests share a per-path li
 | `npm run db:seed-learning` | Install starter courses with the migration account. Existing course IDs are skipped. Resolve duplicate subject names before retrying. |
 | `npm run db:seed-assessments` | Install aptitude, questions, quizzes and a mock after the learning seed. Skips installation when the aptitude subject ID exists. |
 | `npm run db:seed-interviews` | Install missing starter interview questions. Existing revisions and publication choices are preserved. |
+| `npm run check:coding` | Exercise synthetic adapter and feed checks without network or database access. |
 | `npm run admin:bootstrap` | Create the first administrator once |
 | `npm run lint` | Run ESLint with zero warnings allowed |
 | `npm run typecheck` | Generate route types and check strict TypeScript |

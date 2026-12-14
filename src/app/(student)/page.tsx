@@ -4,6 +4,7 @@ import { ArrowUpRight, BadgeCheck, ChartNoAxesColumn, GraduationCap, Pencil, Tar
 import { getStudent } from "@/server/services/student";
 import { StudyOverview } from "@/components/learning/overview";
 import { AttemptHistory } from "@/components/assessments/history";
+import { CodingSummary } from "@/components/coding/summary";
 
 const dimensions = [
   "Data Structures and Algorithms",
@@ -47,6 +48,7 @@ export default async function Home() {
           <circle cx="74" cy="47" r="14" fill="#ffc16e"/>
         </svg>
       </section>
+      <CodingSummary />
       <StudyOverview compact />
       <AttemptHistory compact />
       <div className="grid gap-6 xl:grid-cols-2">
@@ -78,7 +80,7 @@ export default async function Home() {
         <section className="rounded-2xl border bg-card p-5 sm:p-6">
           <h2 className="flex items-center gap-2 font-semibold"><ChartNoAxesColumn className="text-primary" /> Coding competency</h2>
           <p className="mt-4 text-sm leading-6 text-muted-foreground">
-            Scores and goal comparisons need coding activity and a benchmark. Neither is available yet.
+            Scoring and benchmark comparisons are not available yet. Activity imports do not produce scores.
           </p>
           <ul className="mt-3 divide-y text-sm">
             {dimensions.map(label => (

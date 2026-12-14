@@ -12,7 +12,16 @@ const databaseUrl = z.string().refine((value) => {
   }
 }, "Expected mysql://user:password@host:port/database with encoded credentials");
 
+const feed = z.url({ protocol: /^https$/ }).refine(value => {
+  const url = new URL(value);
+  return !url.username && !url.password && !url.hash && !url.search;
+}, "Use an HTTPS endpoint without credentials, query or fragment").optional();
+const token = z.string().regex(/^[!-~]{1,2048}$/, "Expected a single bearer token").optional();
 const schema = z.object({
+  LEETCODE_FEED_URL: feed, LEETCODE_FEED_TOKEN: token,
+  CODECHEF_FEED_URL: feed, CODECHEF_FEED_TOKEN: token,
+  HACKERRANK_FEED_URL: feed, HACKERRANK_FEED_TOKEN: token,
+  GEEKSFORGEEKS_FEED_URL: feed, GEEKSFORGEEKS_FEED_TOKEN: token,
   DATABASE_URL: databaseUrl,
   MYSQL_PUBLIC_KEY_PATH: z.string().trim().min(1).optional(),
   SMTP_URL: z.url({ protocol: /^smtps:$/ }).optional(),
@@ -23,6 +32,12 @@ const schema = z.object({
     URL.canParse(value) && new URL(value).origin === value, "Expected an HTTP(S) origin"),
 }).refine((data) => !!data.SMTP_URL === !!data.SMTP_FROM, {
   message: "Configure SMTP_URL and SMTP_FROM together", path: ["SMTP_URL"],
+}).superRefine((data, ctx) => {
+  for (const platform of ["LEETCODE", "CODECHEF", "HACKERRANK", "GEEKSFORGEEKS"] as const) {
+    if (data[`${platform}_FEED_TOKEN`] && !data[`${platform}_FEED_URL`]) {
+      ctx.addIssue({ code: "custom", path: [platform + "_FEED_URL"], message: "Configure an authorized feed URL before adding a token" });
+    }
+  }
 });
 
 export function readEnv(source: NodeJS.ProcessEnv) {

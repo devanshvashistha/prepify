@@ -23,3 +23,6 @@ GRANT INSERT, UPDATE (answers, version, active, finishedAt, score) ON prepify.At
 GRANT INSERT, UPDATE ON prepify.InterviewQuestion TO 'prepify'@'127.0.0.1';
 GRANT INSERT, UPDATE ON prepify.InterviewProgress TO 'prepify'@'127.0.0.1';
 GRANT INSERT, UPDATE (label, targetRole, size, pdf, revision, deletedAt) ON prepify.ResumeVersion TO 'prepify'@'127.0.0.1';
+GRANT INSERT, UPDATE (connectedAt, disconnectedAt, lastSyncAt, lastImportAt) ON prepify.CodingProfile TO 'prepify'@'127.0.0.1';
+GRANT INSERT, UPDATE ON prepify.CodingSync TO 'prepify'@'127.0.0.1';
+GRANT INSERT, UPDATE ON prepify.CodingEvent TO 'prepify'@'127.0.0.1';

@@ -18,6 +18,7 @@ enum AccountStatus {
 }
 
 model User {
+  codingProfiles CodingProfile[]
   interviews     InterviewProgress[]
   resumes        ResumeVersion[]
   learning       StudyMark[]
@@ -394,4 +395,89 @@ model ResumeVersion {
 
   @@unique([userId, number])
   @@index([userId, uploadedAt])
+}
+
+enum CodingPlatform {
+  LEETCODE
+  CODECHEF
+  HACKERRANK
+  GEEKSFORGEEKS
+}
+
+enum ActivitySource {
+  FILE
+  FEED
+}
+
+enum SyncState {
+  RUNNING
+  SUCCESS
+  UNSUPPORTED
+  UNAVAILABLE
+  DENIED
+  RATE_LIMITED
+  TIMEOUT
+  INVALID_DATA
+  FAILED
+  INTERRUPTED
+}
+
+enum CodingOutcome {
+  SOLVED
+  ATTEMPTED
+}
+
+model CodingProfile {
+  id             String         @id @default(cuid())
+  userId         String
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  platform       CodingPlatform
+  handle         String         @db.VarChar(64)
+  connectedAt    DateTime       @default(now())
+  disconnectedAt DateTime?
+  lastSyncAt     DateTime?
+  lastImportAt   DateTime?
+  runs           CodingSync[]
+  events         CodingEvent[]
+
+  @@unique([userId, platform, handle])
+  @@index([userId, disconnectedAt])
+}
+
+model CodingSync {
+  id         String         @id @default(cuid())
+  profileId  String
+  profile    CodingProfile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  source     ActivitySource
+  state      SyncState      @default(RUNNING)
+  // NULL for closed runs, so the unique key only limits concurrent writers.
+  active     Boolean?       @default(true)
+  startedAt  DateTime       @default(now())
+  finishedAt DateTime?
+  received   Int?
+  added      Int?
+  fields     Json?
+
+  @@unique([profileId, active])
+  @@index([profileId, startedAt])
+  @@index([startedAt])
+}
+
+model CodingEvent {
+  id          String         @id @default(cuid())
+  profileId   String
+  profile     CodingProfile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  source      ActivitySource
+  eventKey    String         @db.Char(64)
+  problemId   String         @db.VarChar(120)
+  title       String?        @db.VarChar(200)
+  topics      Json
+  difficulty  Difficulty?
+  outcome     CodingOutcome?
+  occurredAt  DateTime?
+  retrievedAt DateTime
+
+  @@unique([profileId, source, eventKey])
+  @@index([profileId, problemId])
+  @@index([profileId, occurredAt])
 }

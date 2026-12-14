@@ -30,6 +30,7 @@ export default async function AdminHome() {
           </Link>
         ))}
       </div>
+      {grants.includes("AUDIT") && <Link className="block rounded-xl border bg-card p-5 font-semibold text-primary hover:border-primary" href="/admin/coding">Platform connections and sync history →</Link>}
       <section className="rounded-xl border bg-card p-6">
         <h2 className="font-semibold">Your permissions</h2>
         {!grants.length && <p className="mt-3 text-sm">No management permissions assigned.</p>}
