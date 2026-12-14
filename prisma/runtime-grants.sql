@@ -8,3 +8,7 @@ GRANT INSERT, UPDATE, DELETE ON prepify.RateLimit TO 'prepify'@'127.0.0.1';
 GRANT UPDATE (name) ON prepify.User TO 'prepify'@'127.0.0.1';
 GRANT INSERT, UPDATE ON prepify.StudentProfile TO 'prepify'@'127.0.0.1';
 GRANT INSERT ON prepify.GoalSelection TO 'prepify'@'127.0.0.1';
+GRANT UPDATE (role, status) ON prepify.User TO 'prepify'@'127.0.0.1';
+GRANT INSERT, DELETE ON prepify.AdminGrant TO 'prepify'@'127.0.0.1';
+GRANT INSERT ON prepify.AuditEvent TO 'prepify'@'127.0.0.1';
+GRANT INSERT, UPDATE ON prepify.Subject TO 'prepify'@'127.0.0.1';

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
-import { PrismaClient } from "../src/generated/prisma/client";
+import { AdminPermission, PrismaClient } from "../src/generated/prisma/client";
 import { registration } from "../src/validation/auth";
 import { databaseAdapter } from "../src/server/database-adapter";
 
@@ -24,6 +24,7 @@ try {
     }
     await tx.user.create({ data: {
       id, name, email, role: "ADMIN",
+      grants: { create: Object.values(AdminPermission).map(permission => ({ permission })) },
       accounts: { create: { id: randomUUID(), accountId: id, providerId: "credential", password: hash } },
       auditEvents: { create: { action: "ADMIN_BOOTSTRAPPED" } },
     } });

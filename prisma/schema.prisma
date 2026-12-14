@@ -23,14 +23,16 @@ model User {
   email          String          @unique @db.VarChar(254)
   emailVerified  Boolean         @default(false)
   image          String?         @db.Text
-  // MySQL supplies both defaults. The runtime account cannot write these columns.
+  // MySQL supplies both defaults. Registration cannot insert these columns.
   role           Role            @default(dbgenerated("'STUDENT'"))
   status         AccountStatus   @default(dbgenerated("'ACTIVE'"))
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
   sessions       Session[]
   accounts       Account[]
-  auditEvents    AuditEvent[]
+  auditEvents    AuditEvent[]    @relation("AuditTarget")
+  actions        AuditEvent[]    @relation("AuditActor")
+  grants         AdminGrant[]
   studentProfile StudentProfile?
 
   @@index([role, status])
@@ -93,10 +95,45 @@ model AuditEvent {
   id        String   @id @default(cuid())
   action    String
   targetId  String?
-  target    User?    @relation(fields: [targetId], references: [id], onDelete: SetNull)
+  target    User?    @relation("AuditTarget", fields: [targetId], references: [id], onDelete: SetNull)
+  actorId   String?
+  actor     User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  subjectId String?
+  subject   Subject? @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  details   String?  @db.Text
   createdAt DateTime @default(now())
 
   @@index([targetId, createdAt])
+  @@index([actorId, createdAt])
+  @@index([subjectId, createdAt])
+  @@index([createdAt, id])
+}
+
+enum AdminPermission {
+  STUDENTS
+  CONTENT
+  AUDIT
+  ACCESS
+}
+
+model AdminGrant {
+  userId     String
+  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  permission AdminPermission
+
+  @@id([userId, permission])
+}
+
+model Subject {
+  id          String       @id @default(cuid())
+  name        String       @unique @db.VarChar(100)
+  description String       @db.VarChar(500)
+  archived    Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  auditEvents AuditEvent[]
+
+  @@index([archived, name])
 }
 
 model StudentProfile {

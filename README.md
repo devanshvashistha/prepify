@@ -8,7 +8,22 @@ After sign-in, students without a completed profile go to `/onboarding`. Save yo
 
 The dashboard shows your saved details and goal. Use `/profile` to edit your details or `/goal` to change your target. Each distinct selection records a pending evaluation request. Scores, benchmarks, gap calculations and recommendations depend on later phases. Unavailable dimensions have no numeric value.
 
-When upgrading from Phase 2.1, run `npm run db:deploy`, reapply `prisma/runtime-grants.sql` as database owner, then run `npm run prisma:generate` and restart Next.js. The migration includes the three initial tiers.
+When upgrading from Phase 2.1 or Phase 3, run `npm run db:deploy`, reapply `prisma/runtime-grants.sql` as database owner, then run `npm run prisma:generate` and restart Next.js. The migrations include the three initial tiers and preserve access for existing administrators.
+
+## Administration
+
+Use the one-time bootstrap instructions under Authentication, verify the address and sign in at the configured app origin. The [admin overview](http://localhost:3000/admin) shows live counts and links for authorized sections. The first administrator has all four permissions.
+
+| Permission | Scope |
+| --- | --- |
+| Manage student accounts | Search and filter students, disable accounts and restore access |
+| Manage subjects | Create, edit, archive and restore subjects in the internal catalog |
+| Read audit history | Inspect changes, actors, targets, record IDs and UTC timestamps |
+| Manage administrators and permissions | Full access, including administrator status, promotion, demotion and delegation |
+
+In **Accounts**, choose **Manage access** on another verified, active account. Choose the administrator role and grant only the required permissions. Full access includes all other permissions. Delegated student managers cannot see or change administrator accounts. No administrator can change their own role, grants or status. Changes to access end the affected user's sessions. If a record has changed since the page loaded, refresh before retrying.
+
+Subject changes stay in the admin catalog. Archiving retains the record and its history. Student-facing lessons, resources and progress are separate Phase 5 work. The application database user has insert and read access to the audit log only.
 
 ## Prerequisites
 
