@@ -11,7 +11,9 @@ import { assessmentEdit } from "@/validation/assessment";
 import { writeAssessment } from "./papers";
 import { interviewEdit } from "@/validation/interviews";
 import { scoringChange } from "@/validation/scoring";
-import { currentConfig } from "./competency";
+import { tierChange, benchmarkChange } from "@/validation/benchmarks";
+import { writePlacement } from "./benchmarks";
+import { currentConfig } from "./scoring";
 
 type Tx = Prisma.TransactionClient;
 const activeAdmin = { role: "ADMIN", status: "ACTIVE", emailVerified: true } as const;
@@ -115,7 +117,8 @@ export async function applyAdminChange(body: unknown) {
   const actor = await currentUser();
   if (!actor) return 401;
   if (actor.role !== "ADMIN") return 403;
-  const result = adminChange.or(curriculum).or(assessmentEdit).or(interviewEdit).or(scoringChange).safeParse(body);
+  const result = adminChange.or(curriculum).or(assessmentEdit).or(interviewEdit).or(scoringChange)
+    .or(tierChange).or(benchmarkChange).safeParse(body);
   if (!result.success) return 400;
   const input = result.data;
   try {
@@ -124,6 +127,10 @@ export async function applyAdminChange(body: unknown) {
       const grants = await grantsFor(tx, actor.id);
       if (input.action === "access" || input.action === "status") {
         return changeAccount(tx, actor.id, grants, input);
+      }
+      if (input.action === "tier" || input.action === "benchmark") {
+        if (!grants.includes("ACCESS")) return 403;
+        return writePlacement(tx, actor.id, input);
       }
       if (input.action === "scoring") {
         if (!grants.includes("ACCESS")) return 403;

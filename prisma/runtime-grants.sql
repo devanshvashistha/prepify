@@ -28,3 +28,7 @@ GRANT INSERT, UPDATE ON prepify.CodingSync TO 'prepify'@'127.0.0.1';
 GRANT INSERT, UPDATE ON prepify.CodingEvent TO 'prepify'@'127.0.0.1';
 GRANT INSERT ON prepify.ScoringConfig TO 'prepify'@'127.0.0.1';
 GRANT INSERT ON prepify.CompetencySnapshot TO 'prepify'@'127.0.0.1';
+GRANT INSERT, UPDATE (name, description, active, revision) ON prepify.PlacementTier TO 'prepify'@'127.0.0.1';
+GRANT UPDATE (evaluatedAt) ON prepify.GoalSelection TO 'prepify'@'127.0.0.1';
+GRANT INSERT ON prepify.Benchmark TO 'prepify'@'127.0.0.1';
+GRANT INSERT ON prepify.GapSnapshot TO 'prepify'@'127.0.0.1';

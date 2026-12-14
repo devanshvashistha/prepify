@@ -93,7 +93,7 @@ export function AcademicForm({ name, profile }: { name: string; profile?: Profil
   );
 }
 
-type Tier = { id: string; name: string; description: string };
+type Tier = Awaited<ReturnType<typeof import("@/server/services/student").getTierOptions>>[number];
 
 export function GoalForm({ tiers, current }: { tiers: Tier[]; current?: string }) {
   const { pending, error, save } = useSave();
@@ -106,7 +106,8 @@ export function GoalForm({ tiers, current }: { tiers: Tier[]; current?: string }
       <Target className="mb-4 size-10 rounded-lg bg-accent p-2 text-primary" />
       <h1>Choose your placement goal</h1>
       <p className="mt-2 text-sm leading-6 text-muted-foreground">
-        Select the role you want to prepare for. You can change it later.
+        Changing your goal changes the targets and priorities. Your coding scores stay the same.
+        Targets are provisional practice references out of 100.
       </p>
       <fieldset className="my-6 space-y-3">
         <legend className="sr-only">Placement goal</legend>
@@ -114,9 +115,13 @@ export function GoalForm({ tiers, current }: { tiers: Tier[]; current?: string }
           <label key={tier.id} className="flex cursor-pointer gap-3 rounded-xl border p-4 hover:border-primary has-checked:border-primary has-checked:bg-accent/50">
             <input type="radio" name="tier" required value={tier.id} checked={choice === tier.id}
               onChange={() => setChoice(tier.id)} className="mt-1 size-4 shrink-0 accent-primary" />
-            <span>
+            <span className="min-w-0 wrap-anywhere">
               <span className="font-semibold">{tier.name}</span>
               <span className="mt-1 block text-sm leading-5 text-muted-foreground">{tier.description}</span>
+              <span className="mt-2 block text-sm leading-6">{tier.benchmark ? <>
+                {tier.benchmark.description}
+                <span className="block font-medium text-primary">v{tier.benchmark.version} · DSA {tier.benchmark.targets.dsa} · Consistency {tier.benchmark.targets.consistency} · Depth {tier.benchmark.targets.depth} · Breadth {tier.benchmark.targets.breadth}</span>
+              </> : "Targets have not been published yet."}</span>
             </span>
           </label>
         ))}

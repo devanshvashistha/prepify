@@ -1,6 +1,9 @@
 import "server-only";
 import { db } from "@/server/db";
 import type { Academics } from "@/validation/student";
+import { lockLearner } from "@/server/services/scoring";
+import { reconcile } from "@/server/services/gaps";
+import { targets } from "@/validation/benchmarks";
 
 const tierFields = { id: true, name: true, description: true } as const;
 
@@ -14,10 +17,15 @@ export function findProfile(userId: string) {
   });
 }
 
-export function listActiveTiers() {
-  return db.placementTier.findMany({
-    where: { active: true }, select: tierFields, orderBy: { name: "asc" },
+export async function listActiveTiers() {
+  const tiers = await db.placementTier.findMany({
+    where: { active: true }, orderBy: { name: "asc" },
+    select: { ...tierFields, benchmarks: { orderBy: { version: "desc" }, take: 1,
+      select: { targets: true, description: true, version: true } } },
   });
+  return tiers.map(({ benchmarks: [b], ...tier }) => ({
+    ...tier, benchmark: b ? { ...b, targets: targets.parse(b.targets) } : null,
+  }));
 }
 
 export async function saveAcademics(userId: string, input: Academics) {
@@ -35,6 +43,8 @@ export async function saveAcademics(userId: string, input: Academics) {
 
 export function saveGoal(userId: string, tierId: string) {
   return db.$transaction(async (tx) => {
+    await lockLearner(tx, userId);
+    await tx.$queryRaw`SELECT id FROM PlacementTier WHERE id = ${tierId} FOR SHARE`;
     const tier = await tx.placementTier.findUnique({ where: { id: tierId, active: true } });
     if (!tier || tier.id !== tierId) return false;
     const profile = await tx.studentProfile.findUnique({
@@ -50,6 +60,7 @@ export function saveGoal(userId: string, tierId: string) {
     });
     if (!changed.count) return false;
     await tx.goalSelection.create({ data: { userId, tierId } });
+    await reconcile(tx, userId);
     return true;
-  });
+  }, { timeout: 20000 });
 }

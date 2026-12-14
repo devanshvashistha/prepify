@@ -26,6 +26,7 @@ function Navigation({ close }: { close?: () => void }) {
           ["/", "Dashboard", LayoutDashboard],
           ["/coding", "Coding activity", Activity],
           ["/competency", "Competency", ChartNoAxesColumn],
+          ["/gaps", "Skill gaps", Target],
           ["/learn", "Learn", BookOpen],
           ["/assessments", "Assessments", ClipboardList],
           ["/interviews", "Interviews", MessagesSquare],

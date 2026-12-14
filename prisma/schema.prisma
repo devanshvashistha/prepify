@@ -161,6 +161,8 @@ model StudentProfile {
 }
 
 model PlacementTier {
+  revision    Int              @default(1)
+  benchmarks  Benchmark[]
   id          String           @id @db.VarChar(64)
   name        String           @unique @db.VarChar(100)
   description String           @db.VarChar(300)
@@ -170,6 +172,7 @@ model PlacementTier {
 }
 
 model GoalSelection {
+  gaps                  GapSnapshot[]
   id                    String         @id @default(cuid())
   userId                String
   profile               StudentProfile @relation(fields: [userId], references: [userId], onDelete: Cascade)
@@ -493,6 +496,7 @@ model ScoringConfig {
 }
 
 model CompetencySnapshot {
+  gaps          GapSnapshot[]
   id            String        @id @default(cuid())
   userId        String
   user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -505,4 +509,35 @@ model CompetencySnapshot {
 
   @@index([userId, evaluatedAt])
   @@index([configVersion])
+}
+
+model Benchmark {
+  id          String        @id @default(cuid())
+  tierId      String        @db.VarChar(64)
+  tier        PlacementTier @relation(fields: [tierId], references: [id], onDelete: Restrict)
+  version     Int
+  effectiveAt DateTime      @default(now())
+  description String        @db.VarChar(300)
+  rationale   String        @db.VarChar(500)
+  targets     Json
+  gaps        GapSnapshot[]
+
+  @@unique([tierId, version])
+}
+
+model GapSnapshot {
+  id           String             @id @default(cuid())
+  selectionId  String
+  selection    GoalSelection      @relation(fields: [selectionId], references: [id], onDelete: Cascade)
+  competencyId String
+  competency   CompetencySnapshot @relation(fields: [competencyId], references: [id], onDelete: Cascade)
+  benchmarkId  String
+  benchmark    Benchmark          @relation(fields: [benchmarkId], references: [id], onDelete: Restrict)
+  tierName     String             @db.VarChar(100)
+  evaluatedAt  DateTime           @default(now())
+  result       Json
+
+  @@unique([selectionId, competencyId, benchmarkId])
+  @@index([competencyId])
+  @@index([benchmarkId])
 }

@@ -6,6 +6,7 @@ import { StudyOverview } from "@/components/learning/overview";
 import { AttemptHistory } from "@/components/assessments/history";
 import { CodingSummary } from "@/components/coding/summary";
 import { CompetencySummary } from "@/components/competency/results";
+import { GapSummary } from "@/components/competency/gaps";
 
 export default async function Home() {
   const { name, email, profile } = await getStudent();
@@ -22,8 +23,8 @@ export default async function Home() {
           <h2 className="flex items-center gap-2 text-sm font-medium text-[#acf1d4]">
             <Target size={18} /> Placement goal
           </h2>
-          <p className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">{profile.tier.name}</p>
-          <p className="mt-2 text-sm leading-6 text-white/85">
+          <p className="mt-3 wrap-anywhere text-2xl font-semibold tracking-tight sm:text-3xl">{profile.tier.name}</p>
+          <p className="mt-2 wrap-anywhere text-sm leading-6 text-white/85">
             {profile.tier.active ? profile.tier.description : "This goal is no longer available. Choose another goal."}
           </p>
           <Link href="/goal" className="mt-5 inline-flex items-center gap-2 rounded-md bg-white px-4 py-2.5 text-sm font-semibold text-primary hover:bg-accent">
@@ -42,6 +43,7 @@ export default async function Home() {
           <circle cx="74" cy="47" r="14" fill="#ffc16e"/>
         </svg>
       </section>
+      <GapSummary />
       <CodingSummary />
       <StudyOverview compact />
       <AttemptHistory compact />

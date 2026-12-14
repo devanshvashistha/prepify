@@ -4,7 +4,8 @@ import { db } from "@/server/db";
 import { env } from "@/server/env";
 import { codingCommand } from "@/validation/coding";
 import { studentAccess } from "@/server/services/student";
-import { capture, lockLearner } from "@/server/services/competency";
+import { lockLearner } from "@/server/services/scoring";
+import { reconcile } from "@/server/services/gaps";
 import { adapters, type NormalizedEvent } from "./adapters";
 import { requestFeed } from "./feed";
 
@@ -61,7 +62,7 @@ async function finish(profile: CodingProfile, runId: string, source: Input["sour
     } });
     await tx.codingProfile.update({ where: { id: profileId, disconnectedAt: null },
       data: source === "FEED" ? { lastSyncAt: now } : { lastImportAt: now } });
-    await capture(tx, profile.userId);
+    await reconcile(tx, profile.userId, true);
     return true;
   }, { timeout: 20000 });
 }
@@ -127,7 +128,7 @@ export async function codingAction(body: unknown) {
           where: { id: prior.id, userId, disconnectedAt: { not: null } },
           data: { disconnectedAt: null, connectedAt: new Date() },
         });
-        await capture(tx, userId);
+        await reconcile(tx, userId, true);
         return restored;
       }) : await db.codingProfile.create({ data: { userId, platform, handle } });
       return await synchronize(userId, profile.id, { source: "FEED" });
@@ -141,7 +142,7 @@ export async function codingAction(body: unknown) {
         if (!result.count) return { status: 404 };
         await tx.codingSync.updateMany({ where: { profileId: input.id, active: true },
           data: { ...interrupted, finishedAt: new Date() } });
-        await capture(tx, userId);
+        await reconcile(tx, userId, true);
         return { status: 204 };
       });
     }

@@ -6,11 +6,15 @@ Prepify requires a verified email and an active account. Students use `/` and ad
 
 After sign-in, students without a completed profile go to `/onboarding`. Save your name, institution, branch or discipline, optional degree and graduation year. The next visit resumes at goal selection. Choose Service-based SDE, Product-based SDE or Core/Analyst to finish setup.
 
-The dashboard shows your saved details, goal and latest coding scores. Use `/profile` to edit your details or `/goal` to change your target. Each distinct selection records a pending evaluation request. Benchmarks, gap calculations and recommendations depend on later phases.
+The dashboard shows your saved details, goal, latest coding scores and priority gaps. Use `/profile` to edit your details or `/goal` to compare targets and change your goal. Each distinct selection records an evaluation request.
 
 When upgrading from Phase 2.1 through Phase 6, run `npm run db:deploy`, reapply `prisma/runtime-grants.sql` as database owner, then run `npm run prisma:generate`, `npm run db:seed-learning`, `npm run db:seed-assessments` and `npm run db:seed-interviews` in order. Restart Next.js. The migrations include the three initial tiers and preserve access for existing administrators.
 
-For a Phase 7 or 8 upgrade, run `npm run db:deploy`, reapply `prisma/runtime-grants.sql` as database owner, run `npm run prisma:generate` and restart Next.js.
+For a Phase 7, 8 or 9 upgrade, run `npm run db:deploy`, reapply `prisma/runtime-grants.sql` as database owner, run `npm run prisma:generate` and restart Next.js.
+
+### Placement benchmarks and skill gaps
+
+Use `/gaps` to compare saved scores with the selected goal and review earlier comparisons. The largest positive difference takes priority. Missing scores remain unavailable. Changing the goal reuses the same competency snapshot. Full-access administrators manage tier availability and publish provisional references at `/admin/benchmarks`. A published version applies on the next evaluation or visit to the dashboard or gap report. Run `npm run check:gaps` for synthetic checks. See [benchmark rules and limitations](docs/BENCHMARKS.md).
 
 ### Coding competency
 
