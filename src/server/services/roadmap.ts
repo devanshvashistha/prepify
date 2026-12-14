@@ -4,6 +4,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { buildPlan, explain, type Plan } from "@/lib/roadmap";
 import type { Comparison } from "@/lib/gaps";
 import { readCourses } from "@/server/repositories/courses";
+import { notify } from "./notices";
 
 type Tx = Prisma.TransactionClient;
 
@@ -23,10 +24,16 @@ export async function recordRoadmap(tx: Tx, userId: string, gapId: string) {
   });
   if (previous?.fingerprint === fingerprint) return;
   const changes = explain(previous ? previous.plan as unknown as Plan : null, plan);
-  await tx.roadmapVersion.create({
+  const saved = await tx.roadmapVersion.create({
     data: { userId, version: (previous?.version ?? 0) + 1, gapId, fingerprint, plan, changes },
     select: { id: true },
   });
+  const before = previous?.plan as unknown as Plan | undefined;
+  const structure = (p: Plan) => JSON.stringify([p.tierId, p.priorities, p.steps.map(step =>
+    [step.id, step.prerequisites.map(req => req.id), step.tasks.map(t => [t.id, t.revision])])]);
+  if ((before?.steps.length || plan.steps.length) && (!before || structure(before) !== structure(plan))) {
+    await notify(tx, userId, "plan-" + saved.id, "Your " + tier.name + " roadmap changed. Review priorities and tasks.", "/roadmap");
+  }
 }
 
 export async function readVersions(tx: Tx, userId: string, active: boolean, page?: number) {

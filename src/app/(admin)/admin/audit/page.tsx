@@ -18,7 +18,8 @@ export default async function Audit({ searchParams }: PageProps<"/admin/audit">)
                   {row.createdAt.toUTCString()}
                 </time>
               </div>
-              <p>{actor} → {target?.name ?? (/^(TIER|BENCHMARK)_/.test(row.action) ? "Placement goals" :
+              <p>{actor} → {target?.name ?? (row.action === "SCHEDULE_UPDATED" ? "Weekly schedule" :
+                /^(TIER|BENCHMARK)_/.test(row.action) ? "Placement goals" :
                 row.action === "SCORING_UPDATED" ? "Competency scoring" : row.action.startsWith("INTERVIEW") ? "Interview bank" :
                 /^(QUESTION|PAPER)_/.test(row.action) ? "Assessment bank" : "Removed account")}</p>
               {row.details && (/^(UNIT|TOPIC|LESSON|PROBLEM|READING|QUESTION|PAPER|INTERVIEW|SCORING|TIER|BENCHMARK)_(UPDATED|CREATED)$/.test(row.action) ?

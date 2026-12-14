@@ -9,6 +9,7 @@ import { CompetencySummary } from "@/components/competency/results";
 import { GapSummary } from "@/components/competency/gaps";
 import { studentRoadmap } from "@/server/services/competency";
 import { RoadmapSummary } from "@/components/roadmap";
+import { InboxSummary } from "@/components/inbox-summary";
 
 export default async function Home() {
   const { name, email, profile } = await getStudent();
@@ -46,6 +47,7 @@ export default async function Home() {
           <circle cx="74" cy="47" r="14" fill="#ffc16e"/>
         </svg>
       </section>
+      <InboxSummary />
       <RoadmapSummary latest={latest} />
       <GapSummary current={current} />
       <CodingSummary />

@@ -22,7 +22,8 @@ export const curriculum = z.discriminatedUnion("kind", [
   base.extend({ kind: z.literal("TOPIC"), requires: z.array(id).max(40)
     .refine(values => new Set(values).size === values.length) }),
   item.extend({ kind: z.literal("LESSON"), notes: text(4000), question: text(500), answer: text(1000) }),
-  item.extend({ kind: z.literal("READING"), url: https }),
+  item.extend({ kind: z.literal("READING"), url: https.nullable(), notes: text(4000).nullish() })
+    .refine(v => !!(v.url || v.notes)),
   item.extend({ kind: z.literal("PROBLEM"), url: https, difficulty: z.enum(Difficulty).nullable() }),
 ]).refine(data => !("archived" in data && data.archived && data.published));
 

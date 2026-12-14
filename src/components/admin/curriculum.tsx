@@ -86,7 +86,8 @@ function EditorDialog({ editor, course, close }: { editor: Editor; course: Cours
       ...(isItem && { archived: form.get("state") === "Archived" }),
       ...(kind === "TOPIC" && { requires: form.getAll("requires") }),
       ...(kind === "LESSON" && { notes: form.get("notes"), question: form.get("question"), answer: form.get("answer") }),
-      ...((kind === "READING" || kind === "PROBLEM") && { url: form.get("url") }),
+      ...(kind === "READING" && { url: form.get("url") || null, notes: form.get("notes") || null }),
+      ...(kind === "PROBLEM" && { url: form.get("url") }),
       ...(kind === "PROBLEM" && { difficulty: form.get("difficulty") || null }),
     });
     if (!parsed.success) return setError("Check required fields, link format and length limits.");
@@ -134,8 +135,10 @@ function EditorDialog({ editor, course, close }: { editor: Editor; course: Cours
           <label className="block">Answer and explanation<textarea name="answer" required maxLength={1000} defaultValue={item?.answer ?? ""} className={field} /></label>
         </>}
         {(kind === "READING" || kind === "PROBLEM") && (
-          <label className="block">HTTPS link<input type="url" name="url" required maxLength={2048} defaultValue={item?.url ?? ""} className={field} /></label>
+          <label className="block">HTTPS link<input type="url" name="url" required={kind === "PROBLEM"} maxLength={2048} defaultValue={item?.url ?? ""} className={field} /></label>
         )}
+        {kind === "READING" && <label className="block">Notes (required without a link)
+          <textarea name="notes" maxLength={4000} defaultValue={item?.notes ?? ""} className={field} /></label>}
         {kind === "PROBLEM" && <label className="block">Difficulty<select name="difficulty" defaultValue={item?.difficulty ?? ""} className={field}>
           <option value="">Unknown</option><option value="EASY">Easy</option><option value="MEDIUM">Medium</option><option value="HARD">Hard</option>
         </select></label>}

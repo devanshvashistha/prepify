@@ -10,7 +10,13 @@ The dashboard shows your saved details, goal, latest coding scores and priority 
 
 When upgrading from Phase 2.1 through Phase 6, run `npm run db:deploy`, reapply `prisma/runtime-grants.sql` as database owner, then run `npm run prisma:generate`, `npm run db:seed-learning`, `npm run db:seed-assessments` and `npm run db:seed-interviews` in order. Restart Next.js. The migrations include the three initial tiers and preserve access for existing administrators.
 
-For a Phase 7 through 10 upgrade, run `npm run db:deploy`, reapply `prisma/runtime-grants.sql` as database owner, run `npm run prisma:generate` and restart Next.js.
+For a Phase 7 through 11 upgrade, run `npm run db:deploy`, reapply `prisma/runtime-grants.sql` as database owner, run `npm run prisma:generate` and restart Next.js.
+
+### Scheduled jobs, notifications and resource review
+
+Configure a dedicated `JOB_SECRET` and an external one-minute trigger for weekly sync, evaluation and retries. See [operations and scheduler setup](docs/OPERATIONS.md) before using `npm run jobs:tick`. Scheduling stays disabled without a trigger. Only authorized, configured platform feeds are scheduled. Full-access admins use `/admin/jobs` for settings, job history, manual sync and evaluation, retries and student messages.
+
+Students use `/notifications` for in-app updates and `/submissions` for links, notes and UTF-8 text files. Content reviewers use `/admin/reviews` to approve, request changes or reject. Only approval adds a reading to the shared library. Run `npm run check:operations` to verify weekly boundaries, retry rules and input validation.
 
 ### Personal roadmap
 

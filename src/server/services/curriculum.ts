@@ -59,7 +59,7 @@ export async function writeCurriculum(tx: Tx, actorId: string, input: Curriculum
     if (existing && (before?.updatedAt.toISOString() !== existing.version || before.kind !== input.kind)) return 409;
     const content = {
       title,
-      notes: input.kind === "LESSON" ? input.notes : null,
+      notes: input.kind === "PROBLEM" ? null : input.notes ?? null,
       question: input.kind === "LESSON" ? input.question : null,
       answer: input.kind === "LESSON" ? input.answer : null,
       url: input.kind === "LESSON" ? null : input.url,

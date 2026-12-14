@@ -1,8 +1,9 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import type { Prisma } from "@/generated/prisma/client";
-import { evaluate, type Evidence } from "@/lib/competency";
-import { rubric } from "@/validation/scoring";
+import { evaluate, type Evidence, type Evaluation } from "@/lib/competency";
+import { rubric, dimensions, labels } from "@/validation/scoring";
+import { notify } from "./notices";
 import { db } from "@/server/db";
 
 
@@ -36,13 +37,21 @@ export async function captureScore(tx: Tx, userId: string) {
     config.version, evaluatedAt.toISOString().slice(0, 10), evidence,
   ])).digest("hex");
   const previous = await tx.competencySnapshot.findFirst({
-    where: { userId }, orderBy: [{ evaluatedAt: "desc" }, { id: "desc" }], select: { fingerprint: true },
+    where: { userId }, orderBy: [{ evaluatedAt: "desc" }, { id: "desc" }], select: { fingerprint: true, result: true },
   });
   if (previous?.fingerprint === fingerprint) return false;
   const result = evaluate(evidence, config.settings, evaluatedAt);
-  await tx.competencySnapshot.create({
+  const saved = await tx.competencySnapshot.create({
     data: { userId, configVersion: config.version, evaluatedAt, fingerprint, evidence, result },
     select: { id: true },
   });
+  const prior = previous?.result as unknown as Evaluation | undefined;
+  const changes = dimensions.flatMap(key => {
+    const before = prior?.scores[key].score ?? null;
+    const after = result.scores[key].score;
+    if (before === after || (before !== null && after !== null && Math.abs(before - after) < 5)) return [];
+    return [labels[key] + " " + (before ?? "unavailable") + " → " + (after ?? "unavailable")];
+  });
+  if (changes.length) await notify(tx, userId, "score-" + saved.id, changes.join(" · "), "/competency");
   return true;
 }

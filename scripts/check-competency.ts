@@ -80,4 +80,7 @@ assert.ok(!rubric.safeParse({ ...config, dayTarget: 40 }).success);
 assert.ok(!rubric.safeParse({ ...config, weights: { ...config.weights, dsa: [10, 20, 20, 10] } }).success);
 assert.equal(evaluate(make(3).map(e => ({ ...e, occurredAt: ago(28) })), config, at).scores.consistency.score, null);
 assert.equal(evaluate(make(3).map(e => ({ ...e, occurredAt: ago(27) })), config, at).scores.consistency.count, 3);
+const later = evaluate(base, config, new Date(+at + 35 * 86400000));
+assert.equal(later.scores.consistency.score, null);
+assert.equal(later.scores.depth.score, balanced.depth.score);
 console.log("All synthetic scoring checks passed.");

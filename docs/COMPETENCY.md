@@ -58,4 +58,4 @@ Removing dates and difficulty from the balanced profile leaves two saturated DSA
 
 ## History and replay
 
-Each snapshot retains the normalized evidence, evaluation instant, result and immutable configuration reference. For algorithm 1, call `evaluate(snapshot.evidence, snapshot.config.settings, snapshot.evaluatedAt)` using the linked configuration. Preserve this implementation when introducing future algorithms. Historical reports display the stored result. Configuration publication never rewrites history. A new version takes effect at the next evaluation. There is no scheduled daily recalculation.
+Each snapshot retains the normalized evidence, evaluation instant, result and immutable configuration reference. For algorithm 1, call `evaluate(snapshot.evidence, snapshot.config.settings, snapshot.evaluatedAt)` using the linked configuration. Preserve this implementation when introducing future algorithms. Historical reports display the stored result. Configuration publication never rewrites history. A new version takes effect at the next evaluation. [Weekly jobs](OPERATIONS.md) recalculate recency even without new events.

@@ -1,7 +1,7 @@
 import { maxImport } from "@/validation/coding";
 import type { SyncState } from "@/generated/prisma/enums";
 
-export async function readJson(stream: ReadableStream<Uint8Array>) {
+export async function readJson(stream: ReadableStream<Uint8Array>, limit = maxImport) {
   const reader = stream.getReader();
   const decoder = new TextDecoder("utf-8", { fatal: true });
   let bytes = 0;
@@ -10,7 +10,7 @@ export async function readJson(stream: ReadableStream<Uint8Array>) {
     const { done, value } = await reader.read();
     if (done) break;
     bytes += value.byteLength;
-    if (bytes > maxImport) {
+    if (bytes > limit) {
       await reader.cancel();
       throw new RangeError("Import too large");
     }

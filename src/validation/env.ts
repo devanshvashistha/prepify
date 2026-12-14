@@ -18,6 +18,7 @@ const feed = z.url({ protocol: /^https$/ }).refine(value => {
 }, "Use an HTTPS endpoint without credentials, query or fragment").optional();
 const token = z.string().regex(/^[!-~]{1,2048}$/, "Expected a single bearer token").optional();
 const schema = z.object({
+  JOB_SECRET: z.string().regex(/^[A-Za-z0-9_-]{32,128}$/).optional(),
   LEETCODE_FEED_URL: feed, LEETCODE_FEED_TOKEN: token,
   CODECHEF_FEED_URL: feed, CODECHEF_FEED_TOKEN: token,
   HACKERRANK_FEED_URL: feed, HACKERRANK_FEED_TOKEN: token,

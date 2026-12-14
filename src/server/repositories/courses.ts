@@ -16,7 +16,7 @@ export async function readCourses(tx: Prisma.TransactionClient, userId: string, 
           items: {
             where: published, orderBy: [...order],
             select: {
-              id: true, title: true, kind: true, revision: true, difficulty: true, url: true,
+              id: true, title: true, kind: true, revision: true, difficulty: true, url: true, notes: true,
               marks: { where: { userId }, select: { bookmarked: true, completedRevision: true } },
             },
           },
@@ -28,7 +28,8 @@ export async function readCourses(tx: Prisma.TransactionClient, userId: string, 
     const units = subject.units.map(unit => ({
       ...unit,
       topics: unit.topics.filter(topic => topic.items.length).map(topic => {
-        const items = topic.items.map(({ marks, ...item }) => ({
+        const items = topic.items.map(({ marks, notes, ...item }) => ({
+          ...(item.kind === "READING" && notes && { reading: notes }),
           ...item, saved: !!marks[0]?.bookmarked, done: marks[0]?.completedRevision === item.revision,
           revised: !!marks[0]?.completedRevision && marks[0].completedRevision !== item.revision,
         }));

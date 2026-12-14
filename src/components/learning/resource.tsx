@@ -11,6 +11,7 @@ export function Resource({ item, blocked, children }: { item: Item; blocked: boo
         {item.revised && " · Updated since completion"}
       </p>
       <h2 className="text-lg font-semibold">{item.title}</h2>
+      {item.reading && <p className="whitespace-pre-wrap text-sm leading-6">{item.reading}</p>}
       {item.url && (
         <a href={item.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
           Open on {new URL(item.url).hostname} <ExternalLink size={16} />

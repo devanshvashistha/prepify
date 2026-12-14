@@ -15,13 +15,14 @@ export default async function Library({ searchParams }: PageProps<"/library">) {
     (!filters.kind || item.kind === filters.kind) &&
     (!filters.difficulty || item.difficulty === filters.difficulty) &&
     (!filters.saved || item.saved) &&
-    [course.id, course.name, unit.title, topic.title, item.title, item.url].join(" ").toLowerCase().includes(filters.q.toLowerCase())
+    [course.id, course.name, unit.title, topic.title, item.title, item.url, item.reading].join(" ").toLowerCase().includes(filters.q.toLowerCase())
   );
   const field = "mt-1 block h-10 w-full min-w-0 rounded-lg border bg-background px-3 font-normal";
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1>Resource library</h1>
+        <Link className="text-sm font-semibold text-primary" href="/submissions">Submit a resource and track reviews →</Link>
         <Link className="text-sm font-semibold text-primary" href={filters.saved ? "/interviews?saved=yes" : "/interviews"}>
           {filters.saved ? "Saved interview questions" : "Interview questions and references"} →
         </Link>

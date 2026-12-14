@@ -14,11 +14,13 @@ import { scoringChange } from "@/validation/scoring";
 import { tierChange, benchmarkChange } from "@/validation/benchmarks";
 import { writePlacement } from "./benchmarks";
 import { currentConfig } from "./scoring";
+import { moderate } from "./community";
+import { review } from "@/validation/community";
 
 type Tx = Prisma.TransactionClient;
 const activeAdmin = { role: "ADMIN", status: "ACTIVE", emailVerified: true } as const;
 
-async function grantsFor(tx: Tx, id: string) {
+export async function grantsFor(tx: Tx, id: string) {
   const rows = await tx.adminGrant.findMany({
     where: { userId: id, user: activeAdmin }, select: { permission: true },
   });
@@ -118,7 +120,7 @@ export async function applyAdminChange(body: unknown) {
   if (!actor) return 401;
   if (actor.role !== "ADMIN") return 403;
   const result = adminChange.or(curriculum).or(assessmentEdit).or(interviewEdit).or(scoringChange)
-    .or(tierChange).or(benchmarkChange).safeParse(body);
+    .or(tierChange).or(benchmarkChange).or(review).safeParse(body);
   if (!result.success) return 400;
   const input = result.data;
   try {
@@ -144,6 +146,7 @@ export async function applyAdminChange(body: unknown) {
         return 201;
       }
       if (!grants.includes("CONTENT")) return 403;
+      if (input.action === "review") return moderate(tx, actor.id, input);
       if (input.action === "interview") {
         const { existing, category, difficulty, prompt, guidance, reference, published } = input;
         const fields = { category, difficulty, prompt, guidance, reference, published };

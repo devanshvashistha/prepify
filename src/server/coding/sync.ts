@@ -98,7 +98,7 @@ export async function synchronize(userId: string, profileId: string, input: Inpu
     const batch = adapters[platform].normalize(handle, result.data);
     if (!batch) return await fail("INVALID_DATA");
     const saved = await finish(profile, run.id, source, batch);
-    return saved ? { status: 200, state: "SUCCESS" } : { status: 409 };
+    return saved ? { status: 200, state: "SUCCESS" as const } : { status: 409 };
   } catch {
     return fail("FAILED");
   }

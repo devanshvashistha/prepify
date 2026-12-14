@@ -18,6 +18,9 @@ enum AccountStatus {
 }
 
 model User {
+  submissions         Submission[]
+  notices             Notice[]
+  jobs                Job[]
   roadmaps            RoadmapVersion[]
   competencySnapshots CompetencySnapshot[]
   codingProfiles      CodingProfile[]
@@ -201,6 +204,7 @@ model StudyUnit {
 }
 
 model StudyTopic {
+  submissions   Submission[]
   id            String             @id @default(cuid())
   unitId        String
   unit          StudyUnit          @relation(fields: [unitId], references: [id], onDelete: Restrict)
@@ -239,6 +243,7 @@ enum Difficulty {
 }
 
 model StudyItem {
+  submission Submission?
   id         String      @id @default(cuid())
   topicId    String
   topic      StudyTopic  @relation(fields: [topicId], references: [id], onDelete: Restrict)
@@ -433,6 +438,7 @@ enum CodingOutcome {
 }
 
 model CodingProfile {
+  jobs           Job[]
   id             String         @id @default(cuid())
   userId         String
   user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -558,4 +564,108 @@ model RoadmapVersion {
 
   @@unique([userId, version])
   @@index([gapId])
+}
+
+enum ReviewState {
+  PENDING
+  CHANGES
+  REJECTED
+  APPROVED
+  WITHDRAWN
+}
+
+model Submission {
+  id        String      @id @default(cuid())
+  userId    String
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topicId   String
+  topic     StudyTopic  @relation(fields: [topicId], references: [id], onDelete: Restrict)
+  title     String      @db.VarChar(120)
+  notes     String?     @db.Text
+  url       String?     @db.VarChar(2048)
+  state     ReviewState @default(PENDING)
+  revision  Int         @default(1)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  reviews   Review[]
+  itemId    String?     @unique
+  item      StudyItem?  @relation(fields: [itemId], references: [id], onDelete: Restrict)
+
+  @@index([userId, updatedAt])
+  @@index([state, updatedAt])
+  @@index([topicId, title])
+}
+
+model Review {
+  id           String      @id @default(cuid())
+  submissionId String
+  submission   Submission  @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  revision     Int
+  reviewerId   String
+  decision     ReviewState
+  reason       String      @db.VarChar(500)
+  content      Json
+  createdAt    DateTime    @default(now())
+
+  @@unique([submissionId, revision])
+}
+
+model Notice {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event     String
+  message   String    @db.VarChar(700)
+  path      String
+  createdAt DateTime  @default(now())
+  readAt    DateTime?
+
+  @@unique([userId, event])
+  @@index([userId, createdAt])
+}
+
+model Schedule {
+  id       Int     @id
+  sync     Boolean @default(true)
+  evaluate Boolean @default(true)
+  revision Int     @default(1)
+}
+
+enum JobState {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+  SKIPPED
+}
+
+model Job {
+  id        String         @id @default(cuid())
+  userId    String
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  profileId String?
+  profile   CodingProfile? @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  slot      String         @unique
+  week      DateTime?
+  state     JobState       @default(QUEUED)
+  dueAt     DateTime       @default(now())
+  createdAt DateTime       @default(now())
+  attempts  Int            @default(0)
+  runs      JobRun[]
+
+  @@index([state, dueAt])
+  @@index([userId, week])
+  @@index([profileId, week])
+}
+
+model JobRun {
+  id         String    @id @default(cuid())
+  jobId      String
+  job        Job       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  attempt    Int
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+  outcome    String?
+
+  @@unique([jobId, attempt])
 }
